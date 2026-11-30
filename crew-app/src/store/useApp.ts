@@ -151,10 +151,15 @@ export const useApp = create<Data & Actions>()(
     }),
     {
       name: 'crew-app',
-      version: 2,
+      version: 3,
       storage: createJSONStorage(() => AsyncStorage),
-      // Older saved data from the preview builds is simply replaced.
-      migrate: () => initial() as any,
+      // Keep the member's own account and choices; refresh the demo people and sessions.
+      migrate: (old: any) => {
+        const keep = ['lang', 'onboarded', 'phone', 'gender', 'selfie', 'me', 'profile', 'settings', 'points', 'streak', 'blocked', 'crew'];
+        const next: any = initial();
+        if (old && typeof old === 'object') for (const k of keep) if (old[k] !== undefined) next[k] = old[k];
+        return next;
+      },
     },
   ),
 );

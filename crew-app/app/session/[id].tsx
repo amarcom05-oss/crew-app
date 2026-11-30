@@ -1,99 +1,146 @@
-import { Pressable, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
+import Svg, { Circle, Line, Path } from 'react-native-svg';
 import { C } from '@/theme/tokens';
 import { SPORTS } from '@/theme/sports';
 import { Screen } from '@/components/Screen';
 import { Icon } from '@/components/Icon';
-import { SlideToYalla } from '@/components/SlideToYalla';
-import { AvatarStack, Bar, Float, Ball, IconButton, PillButton, SportTile, T, Ticket } from '@/components/ui';
+import { AvatarStack, T } from '@/components/ui';
+import { DotDigits, Glass, SportGlyph } from '@/components/motion';
+import { Arena } from '@/components/arenas';
 import { personById, useApp } from '@/store/useApp';
 import { useT } from '@/i18n';
+import { to24 } from '@/lib/time';
+
+const TL_W = 300;
+
+// Who is in: joined members, you, then open spots, on a dotted line. Arcs link people already paired up.
+function CrewLine({ names, filled, you }: { names: string[]; filled: number; you: boolean }) {
+  const n = names.length;
+  const xs = names.map((_, i) => 20 + (i * (TL_W - 40)) / Math.max(1, n - 1));
+  return (
+    <View style={{ direction: 'ltr' }}>
+      <Svg width={TL_W} height={70}>
+        <Line x1={0} y1={56} x2={TL_W} y2={56} stroke="#C9CBD1" strokeWidth={1.5} strokeDasharray="3 5" />
+        {xs.slice(0, Math.max(0, filled - 1)).map((x, i) => (
+          <Path key={i} d={`M${x} 56 C ${x} 6, ${xs[i + 1]} 6, ${xs[i + 1]} 56`} stroke="#9A9DA3" strokeWidth={1.5} fill="none" />
+        ))}
+        {xs.map((x, i) => {
+          const isYou = you && i === filled - 1;
+          const taken = i < filled;
+          return <Circle key={'n' + i} cx={x} cy={56} r={7} fill={isYou ? C.lime : taken ? C.ink : '#FFFFFF'} stroke={taken && !isYou ? C.ink : '#9A9DA3'} strokeWidth={1.5} />;
+        })}
+      </Svg>
+      <View style={{ width: TL_W, height: 20, marginTop: 4 }}>
+        {names.map((nm, i) => (
+          <T key={i} v="small" color={i < filled ? C.ink : C.mute} style={{ position: 'absolute', left: xs[i] - 40, width: 80, textAlign: 'center' }} numberOfLines={1}>{nm}</T>
+        ))}
+      </View>
+    </View>
+  );
+}
 
 export default function SessionDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const inset = useSafeAreaInsets();
-  const { t, isRTL } = useT();
+  const { t } = useT();
   const { sessions, people, join, leave, waitlist, joinWaitlist } = useApp();
   const s = sessions.find((x) => x.id === id);
   if (!s) return <Screen><T v="h2" style={{ padding: 22 }}>{t('Session not found')}</T></Screen>;
 
   const sp = SPORTS[s.sport];
   const host = personById(people, s.hostId);
-  const members = s.memberIds.map((m) => personById(people, m));
+  const others = s.memberIds.filter((m) => m !== 'me').map((m) => personById(people, m));
   const joined = s.memberIds.includes('me');
   const left = s.spots - s.memberIds.length;
-  const light = s.sport !== 'tennis';
+  const members = s.memberIds.map((m) => personById(people, m));
+
+  // Up to 4 nodes on the line: people in, you, open.
+  const shown = Math.min(4, s.spots);
+  const lineNames: string[] = [];
+  others.slice(0, joined ? shown - 1 : shown - 1).forEach((p) => lineNames.push(t(p.name)));
+  lineNames.push(t('You'));
+  while (lineNames.length < shown) lineNames.push(t('Open'));
+  const filled = Math.min(others.length, shown - 1) + (joined ? 1 : 0);
 
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
-      <Screen padTop={false} style={{ paddingBottom: 150 }}>
-        <SportTile sport={s.sport} radius={0} style={{ height: 300 + inset.top, paddingTop: inset.top + 8, paddingHorizontal: 18, borderBottomLeftRadius: 40, borderBottomRightRadius: 40 }}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <IconButton name="back" label={t('Back')} bg="rgba(255,255,255,0.22)" color={light ? C.white : C.ink} onPress={() => router.back()} />
-            <IconButton name="chat" label={t('Crew chat')} bg="rgba(255,255,255,0.22)" color={light ? C.white : C.ink} onPress={() => router.push('/chat/crew')} />
-          </View>
-          <Float style={{ position: 'absolute', [isRTL ? 'left' : 'right']: 26, top: inset.top + 80 }}><Ball sport={s.sport} size={86} /></Float>
-          <View style={{ marginTop: 'auto', marginBottom: 60 }}>
-            <T v="label" color={light ? C.white : C.ink} style={{ opacity: 0.85 }}>{t(sp.label)} · {t(s.level)}</T>
-            <T v="h1" color={light ? C.white : C.ink} style={{ fontSize: 48, lineHeight: 50 }}>{t(s.title)}</T>
-          </View>
-        </SportTile>
-
-        <Ticket cutAt={150} style={{ marginHorizontal: 16, marginTop: -44 }}>
-          <View style={{ padding: 22 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 10 }}>
-              <T v="display" style={{ fontSize: 64, lineHeight: 66, letterSpacing: -3 }}>{s.time.replace(/ (am|pm)/, '')}</T>
-              <T v="label" color={C.mute} style={{ marginBottom: 10 }}>{t(s.time.slice(-2))} · {t(s.day)}</T>
-            </View>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6 }}>
-              <Icon name="pin" size={16} color={C.mute} /><T v="small" color={C.mute} style={{ flex: 1 }}>{t(s.place)}</T>
-            </View>
-          </View>
-          <View style={{ padding: 22, paddingTop: 26, gap: 12 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-              <AvatarStack people={members.map((m) => ({ initials: m.initials, color: m.color, fg: m.fg, name: m.name }))} size={40} />
-              <T v="label" color={left ? C.ink : C.blue}>{t('{n} going', { n: s.memberIds.length })} · {left ? t('{n} spots left', { n: left }) : t('full')}</T>
-            </View>
-            <Bar value={s.memberIds.length / s.spots} />
-            <Pressable accessibilityRole="button" disabled={s.hostId === 'me'} onPress={() => router.push(`/member/${s.hostId}`)} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <T v="small" color={C.mute} style={{ flex: 1 }}>{t('Hosted by {name} · same-gender · real people only', { name: s.hostId === 'me' ? t('you') : t(host.name) })}</T>
-              {s.hostId !== 'me' ? <Icon name="arrow" size={14} color={C.mute} /> : null}
-            </Pressable>
-          </View>
-        </Ticket>
-
-        <View style={{ marginHorizontal: 16, marginTop: 14, backgroundColor: C.white, borderRadius: 30, padding: 20 }}>
-          <T v="h3" style={{ marginBottom: 10 }}>{t('The plan')}</T>
-          {s.plan.map((p, i) => (
-            <View key={p.name} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderColor: C.bg }}>
-              <View style={{ width: 30, height: 30, borderRadius: 30, backgroundColor: i === 0 ? C.lime : C.bg, alignItems: 'center', justifyContent: 'center' }}><T v="tiny" style={{ textAlign: 'center' }}>{i + 1}</T></View>
-              <T v="label" style={{ flex: 1, fontSize: 15 }}>{t(p.name)}</T>
-              <T v="small" color={C.mute}>{t(p.detail)}</T>
-            </View>
-          ))}
+      <StatusBar style="light" />
+      <Glass sport={s.sport} radius={0} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
+      <ScrollView contentContainerStyle={{ paddingTop: inset.top + 10, paddingBottom: inset.bottom + 30, paddingHorizontal: 16 }} showsVerticalScrollIndicator={false}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 8 }}>
+          <Pressable accessibilityRole="button" accessibilityLabel={t('Back')} onPress={() => router.back()}
+            style={{ width: 56, height: 56, borderRadius: 56, backgroundColor: 'rgba(255,255,255,0.35)', borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.7)', alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="back" size={20} color={sp.ink} />
+          </Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel={t('More')} onPress={() => (s.hostId !== 'me' ? router.push(`/member/${s.hostId}`) : router.push('/chat/crew'))}
+            style={{ width: 56, height: 56, borderRadius: 56, backgroundColor: 'rgba(255,255,255,0.35)', borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.7)', alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="more" size={22} color={sp.ink} width={3} />
+          </Pressable>
         </View>
-      </Screen>
 
-      <View style={{ position: 'absolute', left: 16, right: 16, bottom: inset.bottom + 16, gap: 10 }}>
-        {!joined && left > 0 ? (
-          <SlideToYalla onComplete={() => join(s.id)} />
-        ) : joined ? (
-          <View style={{ flexDirection: 'row', gap: 10 }}>
-            <PillButton label={t('Start session')} tone="blue" style={{ flex: 1 }} onPress={() => router.push(`/live/${s.id}`)} />
-            {s.hostId !== 'me' ? (
-              <Pressable accessibilityRole="button" accessibilityLabel={t('Leave session')} onPress={() => leave(s.id)}
-                style={{ width: 64, height: 64, borderRadius: 64, backgroundColor: C.white, alignItems: 'center', justifyContent: 'center' }}>
-                <Icon name="close" size={20} />
-              </Pressable>
-            ) : null}
+        <View style={{ marginTop: 26, backgroundColor: '#F7F7F5', borderRadius: 44, padding: 24, gap: 18,
+          shadowColor: '#0A1E60', shadowOpacity: 0.18, shadowRadius: 30, shadowOffset: { width: 0, height: 18 }, elevation: 10 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+            <View style={{ width: 56, height: 56, borderRadius: 56, borderWidth: 1.5, borderColor: C.ink, alignItems: 'center', justifyContent: 'center' }}><SportGlyph sport={s.sport} size={24} /></View>
+            <View style={{ flex: 1 }}>
+              <T v="h1" style={{ fontSize: 34, lineHeight: 40, fontFamily: 'InterTight_500Medium', letterSpacing: -1 }} numberOfLines={1}>{t(s.title)}</T>
+              <T v="small" color={C.mute} numberOfLines={1}>{t('with {name}', { name: s.hostId === 'me' ? t('you') : t(host.name) })} · {t(s.place)}</T>
+            </View>
           </View>
-        ) : (
-          waitlist.includes(s.id)
-            ? <PillButton label={t("You're on the waitlist")} tone="white" icon="check" />
-            : <PillButton label={t('Full · join the waitlist')} tone="white" icon="bell" onPress={() => joinWaitlist(s.id)} />
-        )}
-      </View>
+
+          <View style={{ alignItems: 'center', gap: 8, paddingVertical: 4 }}>
+            <DotDigits value={to24(s.time)} dot={7.4} gap={2.8} label={t(s.time)} />
+            <T v="label" style={{ textAlign: 'center', fontFamily: 'InterTight_500Medium', fontSize: 16 }}>{t(s.day)} · {t(s.level)}</T>
+          </View>
+
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <T v="body" color={C.mute}>{left ? t('Crew filling up') : t('Crew is full')}</T>
+            <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 6 }}>
+              <DotDigits value={String(s.memberIds.length)} dot={3.6} gap={1.6} label={String(s.memberIds.length)} />
+              <T v="body" color={C.mute}>{t('of {n}', { n: s.spots })}</T>
+            </View>
+          </View>
+          <View style={{ alignItems: 'center' }}><CrewLine names={lineNames} filled={filled} you={joined} /></View>
+
+          <View style={{ marginTop: 6 }}><Arena s={s} members={members} /></View>
+
+          <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: '#ECECEA', borderRadius: 999, padding: 8, marginTop: 4 }}>
+            <AvatarStack people={members.slice(0, joined ? 2 : 3).map((m) => ({ initials: m.initials, color: m.color, fg: m.fg, name: m.name }))} size={joined ? 42 : 50} ring="#FFFFFF" />
+            <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: joined ? 8 : 12 }}>
+              {joined ? null : <Icon name="chevrons" size={16} color="#9A9DA3" />}
+              <T v="label" color="#6B6B75" style={{ fontSize: 16, fontFamily: 'InterTight_500Medium', flex: 1 }} numberOfLines={1}>
+                {joined ? t("You're in") : left > 0 ? t('Join the crew') : waitlist.includes(s.id) ? t("You're on the waitlist") : t('Full · join the waitlist')}
+              </T>
+            </View>
+            {joined ? (
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                {s.hostId !== 'me' ? (
+                  <Pressable accessibilityRole="button" accessibilityLabel={t('Leave session')} onPress={() => leave(s.id)} style={{ width: 40, height: 64, borderRadius: 64, alignItems: 'center', justifyContent: 'center' }}>
+                    <Icon name="close" size={18} color="#6B6B75" />
+                  </Pressable>
+                ) : null}
+                <Pressable accessibilityRole="button" accessibilityLabel={t('Start session')} onPress={() => router.push(`/live/${s.id}`)}
+                  style={({ pressed }) => ({ height: 64, paddingHorizontal: 22, borderRadius: 64, backgroundColor: C.ink, alignItems: 'center', justifyContent: 'center', transform: [{ scale: pressed ? 0.95 : 1 }] })}>
+                  <T v="label" color={C.white} style={{ fontSize: 16 }}>{t('Start')}</T>
+                </Pressable>
+              </View>
+            ) : (
+              <Pressable accessibilityRole="button" accessibilityLabel={left > 0 ? t('Join the crew') : t('Full · join the waitlist')}
+                onPress={() => (left > 0 ? join(s.id) : joinWaitlist(s.id))}
+                style={({ pressed }) => ({ width: 64, height: 64, borderRadius: 64, backgroundColor: C.lime, alignItems: 'center', justifyContent: 'center', transform: [{ scale: pressed ? 0.92 : 1 }] })}>
+                <Icon name={left > 0 ? 'plus' : 'bell'} size={24} width={2.4} />
+              </Pressable>
+            )}
+          </View>
+        </View>
+
+        <Pressable accessibilityRole="button" onPress={() => router.push('/chat/crew')} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 18, height: 50 }}>
+          <Icon name="chat" size={18} color={sp.ink} /><T v="label" color={sp.ink} style={{ fontSize: 15 }}>{t('Crew chat')}</T>
+        </Pressable>
+      </ScrollView>
     </View>
   );
 }

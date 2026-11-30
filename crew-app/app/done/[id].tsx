@@ -12,7 +12,7 @@ const TAGS = ['On time', 'Pushed me', 'Great spotter', 'Good energy', 'Knows for
 const COLORS = [C.lime, C.blue2, C.ink, '#FF8FB1', '#C9D3FF'];
 
 export default function Done() {
-  const { id, m } = useLocalSearchParams<{ id: string; m?: string }>();
+  const { id, m, r } = useLocalSearchParams<{ id: string; m?: string; r?: string }>();
   const { t } = useT();
   const minutes = Math.max(1, Number(m) || 1);
   const { sessions, people, finishSession, streak } = useApp();
@@ -47,9 +47,9 @@ export default function Done() {
       <T v="body" color={C.mute} style={{ textAlign: 'center', marginTop: 6 }}>{t(s.title)} · {buddy ? t('with {name}', { name: t(buddy.name) }) : t('solo')}</T>
 
       <View style={{ flexDirection: 'row', gap: 8, marginTop: 22 }}>
-        {[[t('{n} min', { n: minutes }), t('Time'), C.bg, C.ink], [String(streak), t('Day streak'), C.bg, C.ink], [`+${pts}`, t('Crew points'), C.ink, C.lime]].map(([v, l, bg, fg]) => (
+        {[...(r ? [[r, t('Result'), C.lime, C.ink]] : []), [t('{n} min', { n: minutes }), t('Time'), C.bg, C.ink], [String(streak), t('Day streak'), C.bg, C.ink], [`+${pts}`, t('Crew points'), C.ink, C.lime]].slice(0, 3).map(([v, l, bg, fg]) => (
           <View key={l} style={{ flex: 1, borderRadius: 24, backgroundColor: bg, padding: 14 }}>
-            <T v="h3" color={fg}>{v}</T><T v="tiny" color={fg === C.lime ? C.white : C.mute}>{l}</T>
+            <T v="h3" color={fg} numberOfLines={1} adjustsFontSizeToFit>{v}</T><T v="tiny" color={fg === C.lime ? C.white : C.mute}>{l}</T>
           </View>
         ))}
       </View>

@@ -7,7 +7,7 @@ export const C = {
   skyMid: '#6AAEFF',
   skyLow: '#D5E9FF',
   lime: '#C6F432',
-  bg: '#F2F2F5',
+  bg: '#ECEDF0',
   card: '#FFFFFF',
   line: '#ECECF1',
   line2: '#E4E4EA',

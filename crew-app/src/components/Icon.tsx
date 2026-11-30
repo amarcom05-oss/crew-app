@@ -32,12 +32,18 @@ const P = {
   mail: 'M3 6h18v12H3zM3 7l9 6 9-6',
   trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',
   user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5 21a7 7 0 0 1 14 0',
+  grid: 'M7.5 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM16.5 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM7.5 20a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM16.5 20a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z',
+  pulse: 'M3 12h4l2-5 4 10 2-5h6',
+  more: 'M6 12h.01M12 12h.01M18 12h.01',
+  chevrons: 'M6 7l5 5-5 5M13 7l5 5-5 5',
+  scan: 'M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3',
+  qr: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2',
 } as const;
 
 export type IconName = keyof typeof P;
 
 // Arrows point the other way in Arabic.
-const FLIP: IconName[] = ['back', 'arrow', 'arrowUpRight', 'logout'];
+const FLIP: IconName[] = ['back', 'arrow', 'arrowUpRight', 'logout', 'chevrons'];
 
 export function Icon({ name, size = 22, color = '#0B0B0F', width = 1.9 }: { name: IconName; size?: number; color?: string; width?: number }) {
   const rtl = useApp((s) => s.lang === 'ar');

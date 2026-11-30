@@ -5,7 +5,9 @@ import { C } from '@/theme/tokens';
 import { SPORTS } from '@/theme/sports';
 import { Screen } from '@/components/Screen';
 import { Icon } from '@/components/Icon';
-import { AvatarStack, Bar, Segmented, SportTile, T } from '@/components/ui';
+import { AvatarStack, Bar, Segmented, T } from '@/components/ui';
+import { DotDigits, Glass, SportGlyph } from '@/components/motion';
+import { to24 } from '@/lib/time';
 import { personById, useApp } from '@/store/useApp';
 import { useT } from '@/i18n';
 
@@ -19,7 +21,7 @@ export default function Sessions() {
   return (
     <Screen tabs style={{ paddingHorizontal: 16 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 4 }}>
-        <T v="h1">{t('Sessions')}</T>
+        <T v="h1" style={{ fontSize: 44, lineHeight: 50, fontFamily: 'InterTight_500Medium', letterSpacing: -2 }}>{t('Activity')}</T>
         <Pressable accessibilityRole="button" accessibilityLabel={t('New session')} onPress={() => router.push('/create')}
           style={{ height: 44, borderRadius: 999, backgroundColor: C.ink, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16 }}>
           <Icon name="plus" color={C.lime} size={18} width={2.6} /><T v="label" color={C.white}>{t('New')}</T>
@@ -37,10 +39,11 @@ export default function Sessions() {
           const members = s.memberIds.map((id) => personById(people, id));
           return (
             <Pressable key={s.id} accessibilityRole="button" accessibilityLabel={`${t(s.title)}, ${t(s.day)} ${t(s.time)}`} onPress={() => router.push(`/session/${s.id}`)}
-              style={({ pressed }) => ({ backgroundColor: C.white, borderRadius: 30, padding: 10, flexDirection: 'row', gap: 14, transform: [{ scale: pressed ? 0.98 : 1 }] })}>
-              <SportTile sport={s.sport} radius={22} style={{ width: 92, height: 112, padding: 10, justifyContent: 'flex-end' }}>
-                <T v="tiny" color={s.sport === 'tennis' ? C.ink : C.white}>{t(SPORTS[s.sport].label)}</T>
-              </SportTile>
+              style={({ pressed }) => ({ backgroundColor: '#F7F7F5', borderRadius: 32, padding: 10, flexDirection: 'row', gap: 14, transform: [{ scale: pressed ? 0.98 : 1 }] })}>
+              <Glass sport={s.sport} radius={24} style={{ width: 100, height: 118, padding: 12, justifyContent: 'space-between' }}>
+                <SportGlyph sport={s.sport} size={20} color={SPORTS[s.sport].ink} />
+                <DotDigits value={to24(s.time)} dot={2.6} gap={1.1} on={SPORTS[s.sport].ink} off="rgba(255,255,255,0.18)" label={t(s.time)} />
+              </Glass>
               <View style={{ flex: 1, paddingVertical: 6, paddingHorizontal: 4, justifyContent: 'space-between' }}>
                 <View>
                   <T v="h3">{t(s.title)}</T>
