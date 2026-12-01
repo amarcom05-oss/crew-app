@@ -1,4 +1,9 @@
 {
-  "CFBundleDisplayName": "كرو",
-  "NSCameraUsageDescription": "يستخدم كرو الكاميرا مرة وحدة لسيلفي الأمان، عشان نتأكد إن كل عضو شخص حقيقي."
+  "ios": {
+    "CFBundleDisplayName": "كرو",
+    "NSCameraUsageDescription": "يستخدم كرو الكاميرا مرة وحدة لسيلفي الأمان، عشان نتأكد إن كل عضو شخص حقيقي."
+  },
+  "android": {
+    "app_name": "كرو"
+  }
 }

@@ -61,6 +61,16 @@
           "microphonePermission": false
         }
       ]
-    ]
+    ],
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "5fa0b3e3-f42b-483a-a768-647dba7fd60a"
+      }
+    }
   }
 }
