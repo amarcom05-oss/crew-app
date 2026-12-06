@@ -5,9 +5,9 @@
     "scheme": "crew",
     "version": "1.0.0",
     "orientation": "portrait",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "icon": "./assets/icon.png",
-    "backgroundColor": "#F2F2F5",
+    "backgroundColor": "#FFFFFF",
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "app.crew.mobile",
@@ -15,7 +15,8 @@
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "CFBundleAllowMixedLocalizations": true,
-        "CFBundleDevelopmentRegion": "en"
+        "CFBundleDevelopmentRegion": "en",
+        "NSCameraUsageDescription": "Crew uses the camera for your safety selfie and to scan a friend's code."
       }
     },
     "android": {
@@ -23,7 +24,7 @@
       "versionCode": 1,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#1640FF"
+        "backgroundColor": "#141414"
       },
       "permissions": [
         "android.permission.CAMERA"
@@ -50,15 +51,27 @@
         {
           "image": "./assets/splash-icon.png",
           "imageWidth": 180,
-          "backgroundColor": "#1640FF"
+          "backgroundColor": "#141414",
+          "dark": {
+            "backgroundColor": "#0B0B0C",
+            "image": "./assets/splash-icon.png"
+          }
         }
       ],
       [
         "expo-image-picker",
         {
-          "cameraPermission": "Crew uses the camera once, for your safety selfie, so every member is a real person.",
+          "cameraPermission": "Crew uses the camera for your safety selfie and to scan a friend's code.",
           "photosPermission": false,
           "microphonePermission": false
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Crew uses the camera for your safety selfie and to scan a friend's code.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
         }
       ]
     ],

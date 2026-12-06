@@ -1,7 +1,7 @@
 {
   "ios": {
     "CFBundleDisplayName": "Crew",
-    "NSCameraUsageDescription": "Crew uses the camera once, for your safety selfie, so every member is a real person."
+    "NSCameraUsageDescription": "Crew uses the camera for your safety selfie and to scan a friend's code."
   },
   "android": {
     "app_name": "Crew"

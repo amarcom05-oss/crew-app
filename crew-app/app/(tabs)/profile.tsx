@@ -1,79 +1,49 @@
-import { Image, Pressable, View } from 'react-native';
+import { Image, View } from 'react-native';
 import { router } from 'expo-router';
-import { C } from '@/theme/tokens';
-import { SPORTS } from '@/theme/sports';
-import { Screen } from '@/components/Screen';
-import { Icon, IconName } from '@/components/Icon';
-import { Ball, IconButton, T } from '@/components/ui';
-import { useApp } from '@/store/useApp';
-import { useT } from '@/i18n';
+import { useApp, useL } from '@/store';
+import { GYMS, sport } from '@/data';
+import { GREEN, useTheme } from '@/theme';
+import { Icon, SportIcon } from '@/icons';
+import { Avatar, Btn, Col, GDot, Group, H1, Line, Num, Pill, Row, Screen, T, Tile } from '@/ui';
 
 export default function Profile() {
-  const { t, isRTL } = useT();
-  const { me, profile, points, streak, sessions, split, selfie } = useApp();
-  const joined = sessions.filter((s) => s.memberIds.includes('me')).length;
-  const owe = split.paidBy.includes('me') ? 0 : split.total / split.shares;
-
-  const rows: [IconName, string, string, string][] = [
-    ['tub', t('Split a tub'), owe ? t('{n} SAR at pickup', { n: owe }) : t('Claimed'), '/split'],
-    ['chat', t('Crew chat'), t('{n} members', { n: 4 }), '/chat/crew'],
-    ['bell', t('Notifications'), '', '/notifications'],
-    ['crews', t('Connect with someone'), t('Share your code'), '/connect'],
-    ['shield', t('Safety and privacy'), t('Same-gender · selfie checked'), '/settings'],
-  ];
-
+  const { tr } = useL();
+  const { c } = useTheme();
+  const st = useApp();
   return (
-    <Screen tabs style={{ paddingHorizontal: 16 }}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 4 }}>
-        <T v="h1">{t('Profile')}</T>
-        <IconButton name="settings" label={t('Settings')} onPress={() => router.push('/settings')} />
-      </View>
-
-      <View style={{ marginTop: 18, flexDirection: 'row', alignItems: 'center', gap: 16, paddingHorizontal: 4 }}>
-        <View style={{ width: 84, height: 84, borderRadius: 28, backgroundColor: C.blue, alignItems: 'center', justifyContent: 'center' }}>
-          {selfie ? <Image source={{ uri: selfie }} style={{ width: 84, height: 84, borderRadius: 28 }} accessibilityLabel={t('Your selfie')} /> : <T v="h2" color={C.white} style={{ textAlign: 'center' }}>{isRTL && t(me.name) !== me.name ? t(me.name).charAt(0) : me.initials}</T>}
-          <View accessibilityLabel={t('Selfie checked')} style={{ position: 'absolute', [isRTL ? 'left' : 'right']: -6, bottom: -6, width: 28, height: 28, borderRadius: 28, backgroundColor: C.lime, borderWidth: 3, borderColor: C.bg, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name="check" size={12} width={3.2} />
+    <Screen tab>
+      <Row style={{ justifyContent: 'space-between' }}>
+        <H1>{tr('Profile', 'حسابي')}</H1>
+        <Btn icon="gear" label={tr('Settings', 'الإعدادات')} onPress={() => router.push('/settings')} />
+      </Row>
+      <Row gap={16} style={{ marginTop: 18 }}>
+        <View>
+          {st.selfie ? <Image source={{ uri: st.selfie }} style={{ width: 88, height: 88, borderRadius: 44 }} /> : <Avatar size={88} />}
+          <View style={{ position: 'absolute', end: 0, bottom: 0, width: 28, height: 28, borderRadius: 14, backgroundColor: c.btn, borderWidth: 3, borderColor: c.bg, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="check" size={13} stroke={3} color="#FFFFFF" />
           </View>
         </View>
-        <View style={{ flex: 1 }}>
-          <T v="h2">{t(me.name)}</T>
-          <T v="small" color={C.mute}>{t(profile.gym)} · {t(profile.level)}</T>
-        </View>
-      </View>
-
-      <View style={{ flexDirection: 'row', gap: 8, marginTop: 20 }}>
-        {[[points.toLocaleString('en-US'), t('Crew points'), C.ink, C.white], [String(streak), t('Day streak'), C.lime, C.ink], [String(joined), t('Joined'), C.white, C.ink]].map(([v, l, bg, fg]) => (
-          <View key={l} style={{ flex: 1, height: 104, borderRadius: 28, backgroundColor: bg, padding: 14, justifyContent: 'space-between' }}>
-            <T v="tiny" color={fg} style={{ opacity: 0.7 }}>{l}</T>
-            <T v="h2" color={fg}>{v}</T>
-          </View>
-        ))}
-      </View>
-
-      <T v="h3" style={{ marginTop: 24, marginBottom: 10, paddingHorizontal: 4 }}>{t('My sports')}</T>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        {profile.sports.map((s) => (
-          <View key={s} style={{ height: 52, borderRadius: 999, backgroundColor: C.white, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 8, [isRTL ? 'paddingLeft' : 'paddingRight']: 16 }}>
-            <Ball sport={s} size={36} /><T v="label">{t(SPORTS[s].label)}</T>
-          </View>
-        ))}
-        <Pressable accessibilityRole="button" accessibilityLabel={t('Edit sports')} onPress={() => router.push({ pathname: '/setup', params: { edit: '1' } })}
-          style={{ height: 52, width: 52, borderRadius: 999, borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#C9CBD1', alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name="plus" size={18} />
-        </Pressable>
-      </View>
-
-      <View style={{ marginTop: 22, backgroundColor: C.white, borderRadius: 30, overflow: 'hidden' }}>
-        {rows.map(([ic, label, sub, href], i) => (
-          <Pressable key={href + i} accessibilityRole="button" onPress={() => router.push(href as any)}
-            style={{ height: 64, flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, borderTopWidth: i ? 1 : 0, borderColor: C.bg }}>
-            <View style={{ width: 38, height: 38, borderRadius: 13, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center' }}><Icon name={ic} size={18} /></View>
-            <T v="label" style={{ flex: 1, fontSize: 15 }}>{label}</T>
-            {sub ? <T v="small" color={C.mute}>{sub}</T> : null}
-            <Icon name="arrow" size={16} color={C.mute} />
-          </Pressable>
-        ))}
+        <Col gap={4} style={{ flex: 1 }}>
+          <T size={26} w={600}>{st.name || tr('Your name', 'اسمك')}</T>
+          <T size={14} sub>{tr(...GYMS[st.gym])}</T>
+          <Pill label={tr('Selfie verified', 'موثّق بالسيلفي')} icon={<GDot c={GREEN} s={7} />} style={{ paddingVertical: 4, paddingHorizontal: 10 }} />
+        </Col>
+      </Row>
+      <Row wrap style={{ marginTop: 16 }}>
+        <Tile label={tr('Sessions', 'الجلسات')}><Num v={String(31 + st.joined.length)} /></Tile>
+        <Tile label={tr('Streak', 'متتالية')} onPress={() => router.push('/streak')}><Row><Num v={String(st.streak)} /><GDot /></Row></Tile>
+        <Tile label={tr('Shows up', 'التزام')}><Num v="98%" /></Tile>
+      </Row>
+      <Row wrap style={{ marginTop: 10 }}>
+        {st.sports.map((id) => <Pill key={id} label={tr(...sport(id).name)} icon={<SportIcon id={id} size={18} color={c.ink} />} />)}
+      </Row>
+      <View style={{ marginTop: 14 }}>
+        <Group>
+          <Line title={tr('My sessions', 'جلساتي')} sub={tr(`${1 + st.joined.length + st.hosted.length} upcoming`, `${1 + st.joined.length + st.hosted.length} قادمة`)} onPress={() => router.push('/mysessions')} />
+          <Line title={tr('My crew', 'شلّتي')} sub={tr(`${st.crew.length} people`, `${st.crew.length} أشخاص`)} onPress={() => router.push('/crew')} />
+          <Line title={tr('Notifications', 'التنبيهات')} onPress={() => router.push('/alerts')} />
+          <Line title={tr('Edit profile', 'تعديل الملف')} onPress={() => router.push('/edit')} last />
+        </Group>
       </View>
     </Screen>
   );

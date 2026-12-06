@@ -1,36 +1,32 @@
-import { Pressable, View } from 'react-native';
-import { router } from 'expo-router';
-import { C } from '@/theme/tokens';
-import { Screen } from '@/components/Screen';
-import { Avatar, IconButton, T } from '@/components/ui';
-import { personById, useApp } from '@/store/useApp';
-import { useT } from '@/i18n';
+import { View } from 'react-native';
+import { useApp, useL } from '@/store';
+import { BLOCKED, person, PEOPLE } from '@/data';
+import { useTheme } from '@/theme';
+import { Avatar, Divider, Press, Row, Screen, T, TopBar } from '@/ui';
 
 export default function Blocked() {
-  const { t } = useT();
-  const { blocked, people, unblock } = useApp();
+  const { tr } = useL();
+  const { c } = useTheme();
+  const { blocked, toggle } = useApp();
+  const label = (id: string) => (BLOCKED[id] ? tr(...BLOCKED[id]) : PEOPLE.some((p) => p.id === id) ? tr(...person(id).name) : id);
   return (
-    <Screen style={{ paddingHorizontal: 16 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <IconButton name="back" label={t('Back')} onPress={() => router.back()} />
-        <T v="h2">{t('Blocked members')}</T>
-      </View>
-      <T v="body" color={C.mute} style={{ marginTop: 14, paddingHorizontal: 4 }}>{t('Blocked members cannot see you, your sessions or your messages.')}</T>
-      <View style={{ marginTop: 16, backgroundColor: C.white, borderRadius: 30, overflow: 'hidden' }}>
-        {blocked.length === 0 ? (
-          <T v="body" color={C.mute} style={{ padding: 24, textAlign: 'center' }}>{t('No one is blocked.')}</T>
-        ) : blocked.map((id, i) => {
-          const p = personById(people, id);
-          return (
-            <View key={id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderTopWidth: i ? 1 : 0, borderColor: C.bg }}>
-              <Avatar initials={p.initials} name={p.name} bg={p.color} fg={p.fg} size={44} />
-              <T v="label" style={{ flex: 1, fontSize: 16 }}>{t(p.name)}</T>
-              <Pressable accessibilityRole="button" onPress={() => unblock(id)} style={{ height: 40, paddingHorizontal: 16, borderRadius: 999, borderWidth: 1.5, borderColor: C.line2, justifyContent: 'center' }}>
-                <T v="label">{t('Unblock')}</T>
-              </Pressable>
-            </View>
-          );
-        })}
+    <Screen>
+      <TopBar title={tr('Blocked', 'المحظورين')} />
+      <T size={14} sub style={{ marginTop: 16 }}>{tr("Blocked people can't see you, find you or message you. They aren't told.", 'المحظورين ما يقدرون يشوفونك ولا يلقونك ولا يراسلونك، وما يوصلهم إشعار.')}</T>
+      <View style={{ marginTop: 8 }}>
+        {blocked.map((id) => (
+          <View key={id}>
+            <Row gap={12} style={{ paddingVertical: 12 }}>
+              <Avatar size={44} />
+              <T size={16} w={600} style={{ flex: 1 }}>{label(id)}</T>
+              <Press label={tr('Unblock', 'فك الحظر')} onPress={() => toggle('blocked', id)} style={{ paddingVertical: 9, paddingHorizontal: 14, borderRadius: 999, backgroundColor: c.card }}>
+                <T size={14} w={600} align="center">{tr('Unblock', 'فك الحظر')}</T>
+              </Press>
+            </Row>
+            <Divider />
+          </View>
+        ))}
+        {!blocked.length ? <T sub align="center" style={{ marginTop: 30 }}>{tr('No one is blocked.', 'ما فيه أحد محظور.')}</T> : null}
       </View>
     </Screen>
   );

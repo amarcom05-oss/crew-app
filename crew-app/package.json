@@ -4,7 +4,7 @@
   "private": true,
   "main": "expo-router/entry",
   "scripts": {
-    "setup": "expo install react react-dom react-native react-native-web @expo/metro-runtime expo-router expo-linking expo-constants expo-status-bar expo-font expo-linear-gradient expo-haptics react-native-svg react-native-safe-area-context react-native-screens @expo-google-fonts/inter-tight @expo-google-fonts/ibm-plex-sans-arabic expo-image-picker expo-splash-screen @react-native-async-storage/async-storage",
+    "setup": "expo install react react-dom react-native react-native-web @expo/metro-runtime expo-router expo-linking expo-constants expo-status-bar expo-font expo-linear-gradient expo-haptics react-native-svg react-native-safe-area-context react-native-screens @expo-google-fonts/inter-tight @expo-google-fonts/ibm-plex-sans-arabic expo-image-picker expo-camera expo-splash-screen @react-native-async-storage/async-storage",
     "start": "expo start",
     "ios": "expo start --ios",
     "android": "expo start --android",
@@ -13,7 +13,8 @@
     "typecheck": "tsc --noEmit",
     "build:ios": "eas build --platform ios --profile production",
     "build:android": "eas build --platform android --profile production",
-    "submit:ios": "eas submit --platform ios --latest"
+    "submit:ios": "eas submit --platform ios --latest",
+    "check": "expo install --check"
   },
   "dependencies": {
     "@expo-google-fonts/ibm-plex-sans-arabic": "^0.4.2",
@@ -21,6 +22,7 @@
     "@expo/metro-runtime": "~58.0.17",
     "@react-native-async-storage/async-storage": "2.2.0",
     "expo": "^58.0.0",
+    "expo-camera": "~58.0.0",
     "expo-constants": "~58.0.16",
     "expo-font": "~58.0.12",
     "expo-haptics": "~58.0.8",
@@ -33,6 +35,7 @@
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.1",
+    "react-native-qrcode-svg": "^6.3.0",
     "react-native-safe-area-context": "~5.11.1",
     "react-native-screens": "~4.30.1",
     "react-native-svg": "15.16.0",
@@ -42,5 +45,6 @@
   "devDependencies": {
     "@types/react": "*",
     "typescript": "^5.6.0"
-  }
+  },
+  "description": "Crew · كرو — gym and sports buddy app for Saudi Arabia (V12 design)"
 }

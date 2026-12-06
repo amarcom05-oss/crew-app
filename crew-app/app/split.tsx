@@ -1,66 +1,71 @@
-import { View } from 'react-native';
+import type { ReactNode } from 'react';
+import { Share, View } from 'react-native';
 import { router } from 'expo-router';
-import { C } from '@/theme/tokens';
-import { Screen } from '@/components/Screen';
-import { Icon } from '@/components/Icon';
-import { SlideToYalla } from '@/components/SlideToYalla';
-import { Avatar, Bar, Float, IconButton, PillButton, T } from '@/components/ui';
-import { personById, useApp } from '@/store/useApp';
-import { useT } from '@/i18n';
+import Svg, { Circle } from 'react-native-svg';
+import { useApp, useL } from '@/store';
+import { person } from '@/data';
+import { glow, LIME, R, useTheme } from '@/theme';
+import { Icon } from '@/icons';
+import { Avatar, Btn, Card, Col, CTA, H1, Label, Num, Pill, Row, Screen, T, TopBar } from '@/ui';
 
-// Split-a-tub: share a supplement tub with your crew. Each member claims a share
-// here and pays the gym shop at pickup, so no card payments happen in the app.
-export default function Split() {
-  const { t } = useT();
-  const { split, people, claimSplit } = useApp();
-  const share = split.total / split.shares;
-  const paid = split.paidBy.length;
-  const mine = split.paidBy.includes('me');
-  const slots = Array.from({ length: split.shares }, (_, i) => split.paidBy[i]);
-
+function Donut({ filled, n, ink }: { filled: number; n: number; ink: string }) {
+  const r = 54, C = 2 * Math.PI * r, seg = C / n, gap = 14;
   return (
-    <Screen bg={C.blue} light style={{ paddingHorizontal: 16 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <IconButton name="back" label={t('Back')} bg="rgba(255,255,255,0.2)" color={C.white} onPress={() => router.back()} />
-        <T v="h3" color={C.white}>{t('Split a tub')}</T>
-      </View>
+    <Svg width={120} height={120} viewBox="0 0 140 140">
+      {Array.from({ length: n }).map((_, i) => (
+        <Circle key={i} cx={70} cy={70} r={r} fill="none" stroke={i < filled - 1 ? ink : i === filled - 1 ? LIME : 'rgba(142,142,147,0.3)'} strokeWidth={16} strokeLinecap="round"
+          strokeDasharray={`${seg - gap} ${C - seg + gap}`} strokeDashoffset={-(i * seg) + C / 4 - gap / 2} />
+      ))}
+    </Svg>
+  );
+}
 
-      <View style={{ height: 230, alignItems: 'center', justifyContent: 'center' }}>
-        <Float>
-          <View style={{ alignItems: 'center' }}>
-            <View style={{ width: 150, height: 40, borderRadius: 16, backgroundColor: C.lime }} />
-            <View style={{ width: 132, height: 150, borderRadius: 32, backgroundColor: C.ink, marginTop: -8, justifyContent: 'center' }}>
-              <View style={{ height: 52, backgroundColor: C.white, alignItems: 'center', justifyContent: 'center' }}><T v="h3" style={{ letterSpacing: 2, textAlign: 'center' }}>WHEY</T></View>
-            </View>
+export default function Split() {
+  const { tr } = useL();
+  const { c } = useTheme();
+  const { splitClaimed, set, name } = useApp();
+  const filled = splitClaimed ? 4 : 3;
+  const member = (av: ReactNode, n: string, s: string) => (
+    <Row gap={10}>{av}<Col gap={0}><T size={14} w={600}>{n}</T><Label>{s}</Label></Col></Row>
+  );
+  return (
+    <Screen footer={splitClaimed
+      ? <CTA label={tr('Message the group', 'راسل القروب')} onPress={() => router.push({ pathname: '/chat', params: { who: 'p1' } })} />
+      : <CTA label={tr('Claim the last share', 'احجز آخر حصة')} onPress={() => set({ splitClaimed: true })} />}>
+      <TopBar right={<Btn icon="share" label={tr('Share', 'مشاركة')} solid={false} onPress={() => Share.share({ message: tr('Join our whey split on Crew — 70 SAR a share.', 'انضم لتقسيمة الواي في كرو — ٧٠ ريال للحصة.') })} />} />
+      <View style={{ marginTop: 12 }}>
+        <H1>{tr('Split a tub', 'قسّم علبة')}</H1>
+        <T size={14} sub>{tr('Whey Isolate · 2 kg · Vanilla', 'واي آيزوليت · ٢ كجم · فانيلا')}</T>
+      </View>
+      <View style={{ marginTop: 14, gap: 8 }}>
+        <View style={{ borderRadius: R.lg, overflow: 'hidden', backgroundColor: '#141414', padding: 18, minHeight: 170, justifyContent: 'flex-end', gap: 4 }}>
+          <View style={{ position: 'absolute', end: -40, top: -50, width: 220, height: 220, borderRadius: 110, backgroundColor: LIME, opacity: 0.18 }} />
+          <View style={{ position: 'absolute', end: 30, top: 24, width: 86, height: 118 }}>
+            <View style={{ position: 'absolute', left: 0, right: 0, top: 14, bottom: 0, borderTopLeftRadius: 14, borderTopRightRadius: 14, borderBottomLeftRadius: 22, borderBottomRightRadius: 22, backgroundColor: '#EDEDF0' }} />
+            <View style={[{ position: 'absolute', left: -4, right: -4, top: 0, height: 26, borderRadius: 50, backgroundColor: LIME }, glow(LIME, 14)]} />
           </View>
-        </Float>
-      </View>
-
-      <View style={{ backgroundColor: C.white, borderRadius: 36, padding: 22 }}>
-        <T v="h2">{t(split.product)}</T>
-        <T v="small" color={C.mute}>{t(split.detail)} · {t('pick up: {place}', { place: t(split.pickup) })}</T>
-        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8, marginTop: 18 }}>
-          <T v="display" style={{ fontSize: 60, lineHeight: 62 }}>{share}</T>
-          <T v="label" color={C.mute} style={{ marginBottom: 10 }}>{t('SAR your share · {n} total', { n: split.total })}</T>
+          <T size={38} w={600} color="#FFFFFF">{tr('70 SAR', '٧٠ ريال')}</T>
+          <T size={13} color="#98989D">{tr('per share · 16 scoops each', 'للحصة · ١٦ سكوب لكل واحد')}</T>
         </View>
-        <View style={{ marginTop: 14 }}><Bar value={paid / split.shares} color={C.ink} track={C.line} height={12} /></View>
-        <View style={{ flexDirection: 'row', gap: 10, marginTop: 14 }}>
-          {slots.map((id, i) => {
-            const p = id ? personById(people, id) : null;
-            return p
-              ? <Avatar key={i} name={p.name} initials={p.initials} bg={id === 'me' ? C.lime : p.color} fg={id === 'me' ? C.ink : p.fg} size={46} />
-              : <View key={i} style={{ width: 46, height: 46, borderRadius: 46, borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#C9CBD1', alignItems: 'center', justifyContent: 'center' }}><Icon name="plus" size={16} color={C.mute} /></View>;
-          })}
-        </View>
-        <T v="small" color={C.mute} style={{ marginTop: 12 }}>{t('{a} of {b} shares claimed · {n} SAR left', { a: paid, b: split.shares, n: split.total - paid * share })}</T>
+        <Card radius={R.lg} style={{ flexDirection: 'row', alignItems: 'center', gap: 16, padding: 16 }}>
+          <View style={{ width: 120, height: 120, alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ position: 'absolute' }}><Donut filled={filled} n={4} ink={c.ink} /></View>
+            <Num v={`${filled}/4`} />
+          </View>
+          <Col gap={10} style={{ flex: 1 }}>
+            {member(<Avatar size={30} tone={person('p3').tone} />, tr('Hamad', 'حمد'), tr('Organiser', 'المنظّم'))}
+            {member(<Avatar size={30} tone={person('p1').tone} />, tr('Faisal', 'فيصل'), tr('Paid', 'دفع'))}
+            {member(<Avatar size={30} tone={person('p2').tone} />, tr('Nawaf', 'نواف'), tr('2h ago', 'قبل ساعتين'))}
+            {splitClaimed
+              ? member(<Avatar size={30} />, name || tr('You', 'أنت'), tr('Just now', 'الحين'))
+              : member(<View style={[{ width: 30, height: 30, borderRadius: 15, backgroundColor: LIME, alignItems: 'center', justifyContent: 'center' }, glow(LIME, 8)]}><Icon name="plus" size={13} stroke={2.6} color="#141414" /></View>, tr('Open share', 'حصة متاحة'), tr('Waiting', 'ننتظر أحد'))}
+          </Col>
+        </Card>
+        <Row wrap>
+          <Pill label={tr('Pickup Thu · gym reception', 'الاستلام الخميس · استقبال النادي')} />
+          <Pill label={tr('Cash at pickup', 'كاش عند الاستلام')} />
+        </Row>
       </View>
-
-      <View style={{ marginTop: 16 }}>
-        {mine
-          ? <PillButton label={t('Share claimed · back')} tone="lime" icon="check" onPress={() => router.back()} />
-          : <SlideToYalla label={t('Slide to claim your share')} fill={C.lime} onComplete={claimSplit} />}
-      </View>
-      <T v="tiny" color={C.white} style={{ marginTop: 12, opacity: 0.8, textAlign: 'center' }}>{t('You pay {n} SAR at the gym front desk when you pick it up. Your pickup code arrives once all shares are claimed.', { n: share })}</T>
     </Screen>
   );
 }
