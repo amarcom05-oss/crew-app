@@ -48,7 +48,7 @@ export default function Chat() {
   const [msgs, setMsgs] = useState<(Msg & { at?: number })[]>(CHAT);
   const [text, setText] = useState('');
   const [rec, setRec] = useState(false);
-  const scroll = useRef<ScrollView>(null);
+  const scroll = useRef<any>(null);
   const add = (m: Partial<Msg>) => {
     setMsgs((x) => [...x, { id: String(Date.now()), me: true, text: ['', ''], ...m }]);
     setTimeout(() => scroll.current?.scrollToEnd({ animated: true }), 50);

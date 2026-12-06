@@ -11,7 +11,7 @@ export default function Otp() {
   const phone = useApp((s) => s.phone);
   const [code, setCode] = useState('');
   const [left, setLeft] = useState(30);
-  const input = useRef<TextInput>(null);
+  const input = useRef<any>(null);
   useEffect(() => {
     const id = setInterval(() => setLeft((s) => (s > 0 ? s - 1 : 0)), 1000);
     return () => clearInterval(id);

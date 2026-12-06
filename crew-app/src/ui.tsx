@@ -290,7 +290,7 @@ export function Avatar({ size = 48, tone = '#D6D6DA', ring }: { size?: number; t
     <View style={[{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden', backgroundColor: tone }, ring ? { borderWidth: 2, borderColor: ring } : null]}>
       <View style={{ position: 'absolute', left: size * 0.27, top: size * 0.16, width: size * 0.46, height: size * 0.5, borderRadius: size, backgroundColor: '#1C1C1A', opacity: 0.32 }} />
       <View style={{ position: 'absolute', left: size * 0.06, top: size * 0.64, width: size * 0.88, height: size * 0.66, borderRadius: size, backgroundColor: '#1C1C1A', opacity: 0.32 }} />
-      {ring ? <View style={{ ...StyleSheet.absoluteFillObject, borderRadius: size / 2, borderWidth: 2, borderColor: c.bg }} /> : null}
+      {ring ? <View style={{ ...StyleSheet.absoluteFill, borderRadius: size / 2, borderWidth: 2, borderColor: c.bg }} /> : null}
     </View>
   );
 }
