@@ -52,27 +52,28 @@ export const REQUESTS: Record<string, { name: B; sub: B; tone: string }> = {
 export const BLOCKED: Record<string, B> = { b1: ['Account 4821', 'حساب ٤٨٢١'], b2: ['Account 1290', 'حساب ١٢٩٠'] };
 export const person = (id: string) => PEOPLE.find((p) => p.id === id) ?? PEOPLE[0];
 
-export type OpenSession = { id: string; sport: SportId; time: B; where: B; filled: number; size: number; level: B; host: string; price: B };
+export type OpenSession = { id: string; sport: SportId; day: B; time: B; where: B; filled: number; size: number; level: B; host: string; price: B };
+const T = (en: string, ar: string): B => [en, ar];
+const TONIGHT = T('Tonight', 'الليلة');
 export const OPEN: OpenSession[] = [
-  { id: 's1', sport: 'padel', time: ['7:30 pm · 90 min', '٧:٣٠ م · ٩٠ دقيقة'], where: ['Al Malqa Courts · 0.4 km · 30 SAR', 'ملاعب الملقا · ٠٫٤ كم · ٣٠ ريال'], filled: 3, size: 4, level: ['B2', 'B2'], host: 'p1', price: ['30 SAR each', '٣٠ ريال للشخص'] },
-  { id: 's2', sport: 'padel', time: ['9:00 pm · 60 min', '٩:٠٠ م · ٦٠ دقيقة'], where: ['Padel In, Hittin · 1.3 km · 35 SAR', 'بادل إن، حطين · ١٫٣ كم · ٣٥ ريال'], filled: 2, size: 4, level: ['Any level', 'كل المستويات'], host: 'p2', price: ['35 SAR each', '٣٥ ريال للشخص'] },
-  { id: 's3', sport: 'padel', time: ['10:30 pm · 90 min', '١٠:٣٠ م · ٩٠ دقيقة'], where: ['The Padel Club, Al Yasmin · 2 km · 40 SAR', 'ذا بادل كلوب، الياسمين · ٢ كم · ٤٠ ريال'], filled: 1, size: 4, level: ['Strong', 'متقدم'], host: 'p4', price: ['40 SAR each', '٤٠ ريال للشخص'] },
-  { id: 's4', sport: 'football', time: ['9:30 pm · 60 min', '٩:٣٠ م · ٦٠ دقيقة'], where: ['Al Nakheel pitch · 5-a-side · 25 SAR', 'ملعب النخيل · خماسي · ٢٥ ريال'], filled: 8, size: 10, level: ['Any level', 'كل المستويات'], host: 'p4', price: ['25 SAR each', '٢٥ ريال للشخص'] },
-  { id: 's5', sport: 'gym', time: ['8:00 pm · 75 min', '٨:٠٠ م · ٧٥ دقيقة'], where: ['Fitness Time, Al Malqa · Legs', 'فتنس تايم، الملقا · رجل'], filled: 1, size: 2, level: ['Regular', 'متوسط'], host: 'p3', price: ['Free', 'مجاني'] },
-  { id: 's6', sport: 'running', time: ['5:30 am · 8 km', '٥:٣٠ ص · ٨ كم'], where: ['Wadi Hanifa trail', 'ممشى وادي حنيفة'], filled: 4, size: 8, level: ['5:30 /km', '٥:٣٠ للكيلو'], host: 'p6', price: ['Free', 'مجاني'] },
+  { id: 's1', sport: 'padel', day: TONIGHT, time: T('7:30 pm · 90 min', '٧:٣٠ م · ٩٠ دقيقة'), where: T('Al Malqa Courts, Court 3 · 0.4 km', 'ملاعب الملقا، ملعب ٣ · ٠٫٤ كم'), filled: 3, size: 4, level: T('B2', 'B2'), host: 'p1', price: T('30 SAR each', '٣٠ ريال للشخص') },
+  { id: 's2', sport: 'padel', day: TONIGHT, time: T('9:00 pm · 60 min', '٩:٠٠ م · ٦٠ دقيقة'), where: T('Padel In, Hittin · 1.3 km', 'بادل إن، حطين · ١٫٣ كم'), filled: 2, size: 4, level: T('Any level', 'كل المستويات'), host: 'p2', price: T('35 SAR each', '٣٥ ريال للشخص') },
+  { id: 's3', sport: 'padel', day: TONIGHT, time: T('10:30 pm · 90 min', '١٠:٣٠ م · ٩٠ دقيقة'), where: T('The Padel Club, Al Yasmin · 2 km', 'ذا بادل كلوب، الياسمين · ٢ كم'), filled: 1, size: 4, level: T('Strong', 'متقدم'), host: 'p4', price: T('40 SAR each', '٤٠ ريال للشخص') },
+  { id: 's4', sport: 'football', day: TONIGHT, time: T('9:00 pm · 60 min', '٩:٠٠ م · ٦٠ دقيقة'), where: T('Al Malqa Arena, Pitch 2 · 5-a-side', 'ملعب الملقا أرينا ٢ · خماسي'), filled: 8, size: 10, level: T('Mixed level', 'مستويات مختلفة'), host: 'p4', price: T('25 SAR each', '٢٥ ريال للشخص') },
+  { id: 's5', sport: 'gym', day: T('Today', 'اليوم'), time: T('8:00 pm · 75 min', '٨:٠٠ م · ٧٥ دقيقة'), where: T('Fitness Time, Al Malqa · Legs day', 'فتنس تايم، الملقا · يوم الرجل'), filled: 1, size: 3, level: T('Regular', 'متوسط'), host: 'p3', price: T('Free', 'مجاني') },
+  { id: 's6', sport: 'running', day: T('Tomorrow', 'بكرة'), time: T('5:45 am · 5 km', '٥:٤٥ ص · ٥ كم'), where: T('Wadi Hanifa trail · Gate 3', 'ممشى وادي حنيفة · بوابة ٣'), filled: 9, size: 12, level: T('All paces', 'كل السرعات'), host: 'p6', price: T('Free', 'مجاني') },
+  { id: 's7', sport: 'tennis', day: T('Sat', 'السبت'), time: T('5:00 pm · 60 min', '٥:٠٠ م · ٦٠ دقيقة'), where: T('DQ Club, Court 1 · clay', 'نادي الحي الدبلوماسي، ملعب ١ · رملي'), filled: 1, size: 2, level: T('NTRP 3.5', 'NTRP 3.5'), host: 'p6', price: T('60 SAR each', '٦٠ ريال للشخص') },
+  { id: 's8', sport: 'basketball', day: T('Fri', 'الجمعة'), time: T('8:30 pm · 60 min', '٨:٣٠ م · ٦٠ دقيقة'), where: T('King Fahd Sports City · 3v3 half court', 'مدينة الملك فهد الرياضية · ٣ ضد ٣'), filled: 5, size: 6, level: T('Casual', 'ودّية'), host: 'p6', price: T('15 SAR each', '١٥ ريال للشخص') },
+  { id: 's9', sport: 'volleyball', day: TONIGHT, time: T('9:30 pm · 90 min', '٩:٣٠ م · ٩٠ دقيقة'), where: T('Diriyah Sports Park, Court A · 6v6', 'منتزه الدرعية الرياضي، ملعب A · ٦ ضد ٦'), filled: 11, size: 12, level: T('Indoor', 'صالة داخلية'), host: 'p2', price: T('15 SAR each', '١٥ ريال للشخص') },
+  { id: 's10', sport: 'cycling', day: T('Sat', 'السبت'), time: T('6:15 am · 22 km', '٦:١٥ ص · ٢٢ كم'), where: T('King Salman Park loop', 'لفة حديقة الملك سلمان'), filled: 7, size: 10, level: T('24 km/h', '٢٤ كم/س'), host: 'p5', price: T('Free', 'مجاني') },
+  { id: 's11', sport: 'hiking', day: T('Fri', 'الجمعة'), time: T('3:30 pm · ~4 h', '٣:٣٠ م · ~٤ ساعات'), where: T('Edge of the World · Jebel Tuwaiq', 'حافة العالم · جبل طويق'), filled: 12, size: 15, level: T('Moderate', 'متوسط'), host: 'p5', price: T('Car share', 'مشاركة سيارات') },
+  { id: 's12', sport: 'pingpong', day: TONIGHT, time: T('8:00 pm · 45 min', '٨:٠٠ م · ٤٥ دقيقة'), where: T('The Spin Room, Olaya', 'سبن روم، العليا'), filled: 1, size: 2, level: T('First to 11', 'أول واحد يوصل ١١'), host: 'p4', price: T('20 SAR table', '٢٠ ريال الطاولة') },
+  { id: 's13', sport: 'stretch', day: T('Tomorrow', 'بكرة'), time: T('7:00 am · 45 min', '٧:٠٠ ص · ٤٥ دقيقة'), where: T('Flow Studio, Hittin', 'فلو ستوديو، حطين'), filled: 5, size: 8, level: T('All levels', 'كل المستويات'), host: 'p6', price: T('40 SAR', '٤٠ ريال') },
+  { id: 's14', sport: 'football', day: T('Fri', 'الجمعة'), time: T('10:00 pm · 90 min', '١٠:٠٠ م · ٩٠ دقيقة'), where: T('Al Nakheel pitch · 7-a-side', 'ملعب النخيل · سباعي'), filled: 9, size: 14, level: T('Any level', 'كل المستويات'), host: 'p4', price: T('30 SAR each', '٣٠ ريال للشخص') },
+  { id: 's15', sport: 'gym', day: T('Tomorrow', 'بكرة'), time: T('6:00 am · 60 min', '٦:٠٠ ص · ٦٠ دقيقة'), where: T('Fitness Time, Al Malqa · Push day', 'فتنس تايم، الملقا · يوم الدفع'), filled: 1, size: 2, level: T('Strong', 'متقدم'), host: 'p3', price: T('Free', 'مجاني') },
 ];
-/** Sessions for a sport; sports without sample data borrow the padel times. */
-export const openFor = (id: SportId) => {
-  const own = OPEN.filter((s) => s.sport === id);
-  return own.length ? own : OPEN.filter((s) => s.sport === 'padel').map((s) => ({ ...s, id: `${id}-${s.id}`, sport: id }));
-};
-export const openById = (id: string) => {
-  const direct = OPEN.find((s) => s.id === id);
-  if (direct) return direct;
-  const [sp, sid] = id.split('-');
-  const base = OPEN.find((s) => s.id === sid) ?? OPEN[0];
-  return { ...base, id, sport: (sp as SportId) || base.sport };
-};
+export const openFor = (id: SportId) => OPEN.filter((s) => s.sport === id);
+export const openById = (id: string) => OPEN.find((s) => s.id === id) ?? OPEN[0];
 
 export type Msg = { id: string; me: boolean; text: B; voice?: boolean; invite?: boolean };
 export const CHAT: Msg[] = [

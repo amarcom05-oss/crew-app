@@ -43,6 +43,7 @@ const fresh = {
   showAtGym: true,
   showDistance: false,
   joined: [] as string[],
+  spots: {} as Record<string, number>,
   hosted: [] as MySession[],
   draft: { sport: 'padel', day: 0, time: 2, venue: 0, players: 4, level: 1, note: '' } as Draft,
   splitClaimed: false,

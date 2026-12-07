@@ -11,7 +11,7 @@ export default function Delete() {
   const confirm = () => {
     // TODO(backend): DELETE /me before clearing local data
     reset();
-    router.dismissAll?.();
+    if (router.canDismiss?.()) router.dismissAll();
     router.replace('/welcome');
   };
   return (
