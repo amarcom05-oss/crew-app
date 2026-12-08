@@ -23,7 +23,7 @@ export default function Create() {
       <Row wrap style={{ marginTop: 16 }}>
         {PICKABLE.map((s) => {
           const on = draft.sport === s.id;
-          return <Pill key={s.id} label={tr(...s.name)} on={on} icon={<SportIcon id={s.id} size={18} color={on ? '#FFFFFF' : c.ink} />} onPress={() => setDraft({ sport: s.id })} />;
+          return <Pill key={s.id} label={tr(...s.name)} on={on} icon={(fg) => <SportIcon id={s.id} size={18} color={fg} />} onPress={() => setDraft({ sport: s.id })} />;
         })}
       </Row>
       <View style={{ marginTop: 14, gap: 8 }}>

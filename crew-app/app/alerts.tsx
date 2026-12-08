@@ -27,10 +27,10 @@ export default function Alerts() {
       <Label>{today ? tr('Today', 'اليوم') : tr('Earlier', 'سابقًا')}</Label>
       {NOTICES.filter((n) => n.today === today).map((n) => (
         <View key={n.id}>
-          <Press onPress={() => go(n)} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingVertical: 12 }}>
-            {icon(n)}
+          <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingVertical: 12 }}>
+            <Press onPress={() => go(n)} label={tr('Open', 'افتح')}>{icon(n)}</Press>
             <Col gap={6} style={{ flex: 1 }}>
-              <Rich text={tr(...n.text)} />
+              <Press onPress={() => go(n)}><Rich text={tr(...n.text)} /></Press>
               <Label>{tr(...n.ago)}</Label>
               {n.kind === 'invite' ? (
                 <Row>
@@ -39,7 +39,7 @@ export default function Alerts() {
                 </Row>
               ) : null}
             </Col>
-          </Press>
+          </View>
           <Divider />
         </View>
       ))}

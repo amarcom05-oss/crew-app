@@ -35,7 +35,7 @@ export default function AboutYou({ edit = false }: { edit?: boolean }) {
         <Row wrap>
           {PICKABLE.map((s) => {
             const on = st.sports.includes(s.id);
-            return <Pill key={s.id} on={on} label={tr(...s.name)} icon={<SportIcon id={s.id} size={18} color={on ? '#FFFFFF' : c.ink} />} onPress={() => st.toggle('sports', s.id)} />;
+            return <Pill key={s.id} on={on} label={tr(...s.name)} icon={(fg) => <SportIcon id={s.id} size={18} color={fg} />} onPress={() => st.toggle('sports', s.id)} />;
           })}
         </Row>
       </Col>

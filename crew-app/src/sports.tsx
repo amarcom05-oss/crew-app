@@ -64,7 +64,7 @@ export const SPECS: Record<SportId, Spec> = {
       { x: 95, y: 22, kind: 'opp' }, { x: 55, y: 62, kind: 'opp' }, { x: 135, y: 62, kind: 'opp' }, { x: 70, y: 100, kind: 'opp' }, { x: 125, y: 100, kind: 'opp' },
     ],
     pick: { label: b('Your position', 'مركزك'), codes: [b('GK', 'حارس'), b('DF', 'دفاع'), b('LW', 'جناح'), b('ST', 'هجوم')], names: [b('Goalkeeper', 'حارس مرمى'), b('Defender', 'مدافع'), b('Left wing', 'جناح أيسر'), b('Striker', 'مهاجم')], def: 2 },
-    facts: [b('Mixed level', 'مستويات مختلفة'), b('Bring a dark and a white shirt', 'جيب تيشيرت غامق وأبيض')],
+    facts: [b('Bring a dark and a white shirt', 'جيب تيشيرت غامق وأبيض')],
     notes: { who: b('Yazeed', 'يزيد'), lines: [b('Outdoor pitch — if it rains we move to Pitch 4 (covered).', 'الملعب مكشوف — إذا مطرت ننتقل لملعب ٤ المغطى.'), b('Pay at the gate, cash or card.', 'الدفع عند البوابة، كاش أو شبكة.')] },
     cta: b('Lock my position', 'ثبّت مركزي'),
   },

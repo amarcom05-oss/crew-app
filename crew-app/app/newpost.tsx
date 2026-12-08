@@ -31,7 +31,7 @@ export default function NewPost() {
         </Card>
         <Card style={{ gap: 8 }}>
           <Label>{tr('Sport', 'الرياضة')}</Label>
-          <Row wrap>{PICKABLE.slice(0, 6).map((s) => <Pill key={s.id} label={tr(...s.name)} on={sp === s.id} icon={<SportIcon id={s.id} size={16} color={sp === s.id ? '#FFFFFF' : c.ink} />} onPress={() => setSp(s.id)} />)}</Row>
+          <Row wrap>{PICKABLE.slice(0, 6).map((s) => <Pill key={s.id} label={tr(...s.name)} on={sp === s.id} icon={(fg) => <SportIcon id={s.id} size={16} color={fg} />} onPress={() => setSp(s.id)} />)}</Row>
         </Card>
         <Card style={{ gap: 8 }}>
           <Label>{tr('Tag your crew', 'اذكر شلّتك')}</Label>

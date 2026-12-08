@@ -176,12 +176,15 @@ export function Solid({ label, onPress, style }: { label: string; onPress?: () =
 }
 
 /** Rounded chip. Sized by its padding, never a fixed height, so text always fits. */
-export function Pill({ label, on, onPress, icon, style }: { label: string; on?: boolean; onPress?: () => void; icon?: ReactNode; style?: StyleProp<ViewStyle> }) {
-  const { c } = useTheme();
+export function Pill({ label, on, onPress, icon, style }: { label: string; on?: boolean; onPress?: () => void; icon?: ReactNode | ((fg: string) => ReactNode); style?: StyleProp<ViewStyle> }) {
+  const { c, dark } = useTheme();
+  // selected: black in light mode, white in dark mode, so it always stands out
+  const bg = on ? (dark ? '#FFFFFF' : c.btn) : c.card;
+  const fg = on ? (dark ? '#141414' : '#FFFFFF') : c.ink;
   const inner = (
-    <View style={[{ paddingVertical: 9, paddingHorizontal: 15, borderRadius: R.pill, backgroundColor: on ? c.btn : c.card, flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start' }, style]}>
-      {icon}
-      <T size={14} w={500} color={on ? '#FFFFFF' : c.ink}>{label}</T>
+    <View style={[{ paddingVertical: 9, paddingHorizontal: 15, borderRadius: R.pill, flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start' }, style, { backgroundColor: on ? bg : (style as any)?.backgroundColor ?? bg }]}>
+      {typeof icon === 'function' ? icon(fg) : icon}
+      <T size={14} w={500} color={fg}>{label}</T>
     </View>
   );
   return onPress ? <Press onPress={onPress} label={label}>{inner}</Press> : inner;

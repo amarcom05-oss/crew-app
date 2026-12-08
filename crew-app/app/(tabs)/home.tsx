@@ -29,7 +29,7 @@ export default function Home() {
           <Press label={tr('Profile', 'حسابي')} onPress={() => router.navigate('/profile')}><Avatar size={48} /></Press>
         </Row>
       </Row>
-      <View style={{ marginTop: 8 }}><H1>{`${hello},\n${name || tr('friend', 'يا بطل')}`}</H1></View>
+      <View style={{ marginTop: 8 }}><H1>{`${hello}${tr(',', '،')}\n${name || tr('friend', 'يا بطل')}`}</H1></View>
 
       <View style={{ marginTop: 16, gap: 8 }}>
         <Card radius={R.lg} onPress={() => router.push({ pathname: '/session', params: { id: next.id } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16 }}>
