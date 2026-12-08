@@ -14,7 +14,7 @@ const TABS: { name: string; icon: IconName; en: string; ar: string }[] = [
 ];
 
 /** Uber-style bar: black pill, white active tab with its name, separate create circle. */
-function TabBar({ state, navigation }: any) {
+function TabBar({ state }: any) {
   const { c } = useTheme();
   const { tr } = useL();
   const ins = useSafeAreaInsets();
@@ -30,7 +30,8 @@ function TabBar({ state, navigation }: any) {
               <T size={15} w={600} color="#141414" align="center" lines={1}>{label}</T>
             </View>
           ) : (
-            <Press key={t.name} label={label} onPress={() => navigation.navigate(t.name)} style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' }}>
+            // expo-router 58 no longer passes `navigation` to a custom tab bar, so switch tabs with the router.
+            <Press key={t.name} label={label} onPress={() => router.navigate(`/${t.name}` as any)} style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' }}>
               <Icon name={t.icon} color={c.idle} />
             </Press>
           );

@@ -36,14 +36,14 @@ export const TIMES: B[] = [['6:00 pm', '٦:٠٠ م'], ['7:00 pm', '٧:٠٠ م'],
 export const WEEK: B[] = [['S', 'ح'], ['M', 'ن'], ['T', 'ث'], ['W', 'ر'], ['T', 'خ'], ['F', 'ج'], ['S', 'س']];
 export const LEVELS: B[] = [['New', 'مبتدئ'], ['Regular', 'متوسط'], ['Strong', 'متقدم']];
 
-export type Person = { id: string; name: B; age: number; gym: B; km: B; tone: string; sports: B; usually: B; showsUp: number; sessions: number; online?: boolean };
+export type Person = { id: string; name: B; age: number; gym: B; km: B; tone: string; sports: B; play: SportId[]; usually: B; showsUp: number; sessions: number; online?: boolean };
 export const PEOPLE: Person[] = [
-  { id: 'p1', name: ['Faisal', 'فيصل'], age: 26, gym: GYMS[0], km: ['2.1 km', '٢٫١ كم'], tone: '#CFCFD4', sports: ['Padel · Gym', 'بادل · جيم'], usually: ['7–9 pm', '٧–٩ م'], showsUp: 98, sessions: 54, online: true },
-  { id: 'p2', name: ['Nawaf', 'نواف'], age: 24, gym: GYMS[0], km: ['0.9 km', '٠٫٩ كم'], tone: '#E3E3E8', sports: ['Padel', 'بادل'], usually: ['8–10 pm', '٨–١٠ م'], showsUp: 95, sessions: 31 },
-  { id: 'p3', name: ['Hamad', 'حمد'], age: 29, gym: GYMS[0], km: ['0.6 km', '٠٫٦ كم'], tone: '#BDBDC2', sports: ['Gym · at the gym now', 'جيم · في النادي الحين'], usually: ['6–8 pm', '٦–٨ م'], showsUp: 97, sessions: 88, online: true },
-  { id: 'p4', name: ['Yazeed', 'يزيد'], age: 22, gym: GYMS[1], km: ['1.8 km', '١٫٨ كم'], tone: '#D6D6DA', sports: ['Football', 'كورة'], usually: ['9–11 pm', '٩–١١ م'], showsUp: 91, sessions: 19 },
-  { id: 'p5', name: ['Sultan', 'سلطان'], age: 31, gym: GYMS[2], km: ['2.4 km', '٢٫٤ كم'], tone: '#C9C9CE', sports: ['Cycling', 'دراجات'], usually: ['5–7 am', '٥–٧ ص'], showsUp: 99, sessions: 102 },
-  { id: 'p6', name: ['Ziyad', 'زياد'], age: 27, gym: GYMS[0], km: ['1.1 km', '١٫١ كم'], tone: '#E3E3E8', sports: ['Run & walk', 'مشي وجري'], usually: ['6–7 am', '٦–٧ ص'], showsUp: 94, sessions: 40 },
+  { id: 'p1', name: ['Faisal', 'فيصل'], age: 26, gym: GYMS[0], km: ['2.1 km', '٢٫١ كم'], tone: '#CFCFD4', sports: ['Padel · Gym', 'بادل · جيم'], play: ['padel', 'gym'], usually: ['7–9 pm', '٧–٩ م'], showsUp: 98, sessions: 54, online: true },
+  { id: 'p2', name: ['Nawaf', 'نواف'], age: 24, gym: GYMS[0], km: ['0.9 km', '٠٫٩ كم'], tone: '#E3E3E8', sports: ['Padel', 'بادل'], play: ['padel'], usually: ['8–10 pm', '٨–١٠ م'], showsUp: 95, sessions: 31 },
+  { id: 'p3', name: ['Hamad', 'حمد'], age: 29, gym: GYMS[0], km: ['0.6 km', '٠٫٦ كم'], tone: '#BDBDC2', sports: ['Gym · at the gym now', 'جيم · في النادي الحين'], play: ['gym'], usually: ['6–8 pm', '٦–٨ م'], showsUp: 97, sessions: 88, online: true },
+  { id: 'p4', name: ['Yazeed', 'يزيد'], age: 22, gym: GYMS[1], km: ['1.8 km', '١٫٨ كم'], tone: '#D6D6DA', sports: ['Football', 'كورة'], play: ['football'], usually: ['9–11 pm', '٩–١١ م'], showsUp: 91, sessions: 19 },
+  { id: 'p5', name: ['Sultan', 'سلطان'], age: 31, gym: GYMS[2], km: ['2.4 km', '٢٫٤ كم'], tone: '#C9C9CE', sports: ['Cycling', 'دراجات'], play: ['cycling'], usually: ['5–7 am', '٥–٧ ص'], showsUp: 99, sessions: 102 },
+  { id: 'p6', name: ['Ziyad', 'زياد'], age: 27, gym: GYMS[0], km: ['1.1 km', '١٫١ كم'], tone: '#E3E3E8', sports: ['Run & walk', 'مشي وجري'], play: ['running'], usually: ['6–7 am', '٦–٧ ص'], showsUp: 94, sessions: 40 },
 ];
 export const REQUESTS: Record<string, { name: B; sub: B; tone: string }> = {
   r1: { name: ['Majed', 'ماجد'], sub: ['Wants to train · Gym · same gym', 'يبي يتمرّن معك · جيم · نفس النادي'], tone: '#D6D6DA' },
