@@ -62,7 +62,7 @@ function Racer({ l }: { l: Lane }) {
   const stretch = at.map((_, i) => (i === 0 ? 1 : 1 + Math.min(0.12, Math.abs(xs[i] - xs[i - 1]) / 300)));
   return (
     <Animated.View style={{ position: 'absolute', left: l.left, top: l.top, transform: [{ translateX: t.interpolate({ inputRange: at, outputRange: xs }) }, { scaleX: t.interpolate({ inputRange: at, outputRange: stretch }) }] }}>
-      <Character name={l.name} size={l.s} />
+      <Character name={l.name} size={l.s} wind />
     </Animated.View>
   );
 }

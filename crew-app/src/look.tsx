@@ -36,6 +36,18 @@ export const CHARS: Record<string, CharArt> = {
 };
 export type CharKey = keyof typeof CHARS;
 
+/** Racers only: the body split into a still front and a back half that ripples in the wind (Welcome). */
+const WIND: Record<string, { front: any; back: any }> = {
+  swim: { front: require('../assets/chars/swim-front.png'), back: require('../assets/chars/swim-back.png') },
+  boxing: { front: require('../assets/chars/boxing-front.png'), back: require('../assets/chars/boxing-back.png') },
+  golf: { front: require('../assets/chars/golf-front.png'), back: require('../assets/chars/golf-back.png') },
+  tennis: { front: require('../assets/chars/tennis-front.png'), back: require('../assets/chars/tennis-back.png') },
+  football: { front: require('../assets/chars/football-front.png'), back: require('../assets/chars/football-back.png') },
+  padel: { front: require('../assets/chars/padel-front.png'), back: require('../assets/chars/padel-back.png') },
+  basketball: { front: require('../assets/chars/basketball-front.png'), back: require('../assets/chars/basketball-back.png') },
+  running: { front: require('../assets/chars/running-front.png'), back: require('../assets/chars/running-back.png') },
+};
+
 /** Which character stands for each sport. Sports without their own character return undefined. */
 export const SPORT_CHAR: Partial<Record<SportId, CharKey>> = {
   padel: 'padel', football: 'football', gym: 'gym', running: 'running', tennis: 'tennis', basketball: 'basketball', cycling: 'cycling',
@@ -44,11 +56,13 @@ export const SPORT_CHAR: Partial<Record<SportId, CharKey>> = {
 const loop = (_v: Animated.Value, seq: Animated.CompositeAnimation[]) => Animated.loop(Animated.sequence(seq));
 
 /** One character. `size` is the box it sits in; the art spills a little past it, like the design. */
-export function Character({ name, size = 64, style }: { name: CharKey | string; size?: number; style?: StyleProp<ViewStyle> }) {
+export function Character({ name, size = 64, style, wind }: { name: CharKey | string; size?: number; style?: StyleProp<ViewStyle>; wind?: boolean }) {
   const { dark } = useTheme();
   const art = CHARS[name] ?? CHARS.joy;
   const blink = useRef(new Animated.Value(1)).current;
   const pulse = useRef(new Animated.Value(0)).current;
+  const flap = useRef(new Animated.Value(0)).current;
+  const w = wind ? WIND[name] : undefined;
   const wait = useMemo(() => 2600 + Math.floor(Math.random() * 2400), []);
   useEffect(() => {
     const b = loop(blink, [
@@ -60,8 +74,13 @@ export function Character({ name, size = 64, style }: { name: CharKey | string; 
       Animated.timing(pulse, { toValue: 1, duration: 900, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
       Animated.timing(pulse, { toValue: 0, duration: 900, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
     ]);
-    b.start(); p.start();
-    return () => { b.stop(); p.stop(); };
+    // the wind: a quick skew back and forth, 0.8 s a wave, like the design's 'wnd'
+    const f = Animated.loop(Animated.sequence([
+      Animated.timing(flap, { toValue: 1, duration: 400, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+      Animated.timing(flap, { toValue: 0, duration: 400, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+    ]));
+    b.start(); p.start(); if (w) f.start();
+    return () => { b.stop(); p.stop(); f.stop(); };
   }, []);
   const big = size * 1.32;
   const img = { position: 'absolute' as const, left: 0, top: 0, width: big, height: big };
@@ -69,7 +88,12 @@ export function Character({ name, size = 64, style }: { name: CharKey | string; 
   return (
     <View style={[{ width: size, height: size }, style]} pointerEvents="none">
       <View style={{ position: 'absolute', left: -size * 0.16, top: -size * 0.16, width: big, height: big }}>
-        <Image source={art.body} style={img} />
+        {w ? (
+          <>
+            <Image source={w.front} style={img} />
+            <Animated.Image source={w.back} style={[img, { transform: [{ skewY: flap.interpolate({ inputRange: [0, 1], outputRange: ['-2.5deg', '2.5deg'] }) }, { scaleX: flap.interpolate({ inputRange: [0, 0.5, 1], outputRange: [1, 1.03, 1] }) }] }]} />
+          </>
+        ) : <Image source={art.body} style={img} />}
         {art.eyes ? (
           <Animated.Image source={art.eyes} style={[img, { transformOrigin: `${art.eye[0] * 100}% ${art.eye[1] * 100}%`, transform: [{ scaleY: blink }] }]} />
         ) : null}

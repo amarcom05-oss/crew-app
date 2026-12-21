@@ -53,8 +53,8 @@ function PopDot({ i, on, label }: { i: number; on: boolean; label: string }) {
   const a = useRef(new Animated.Value(0)).current;
   useEffect(() => { Animated.spring(a, { toValue: 1, delay: 500 + i * 110, damping: 9, stiffness: 180, useNativeDriver: true }).start(); }, []);
   return (
-    <Animated.View style={[{ width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', transform: [{ scale: a }] }, on ? { backgroundColor: PAL.peach } : { borderWidth: 1.5, borderStyle: 'dashed', borderColor: c.sub }]}>
-      <T size={12} w={600} color={on ? '#141414' : c.sub} align="center">{label}</T>
+    <Animated.View style={[{ flex: 1, maxWidth: 30, aspectRatio: 1, borderRadius: 15, alignItems: 'center', justifyContent: 'center', transform: [{ scale: a }] }, on ? { backgroundColor: PAL.peach } : { borderWidth: 1.5, borderStyle: 'dashed', borderColor: c.sub }]}>
+      <T size={11} w={600} color={on ? '#141414' : c.sub} align="center">{label}</T>
     </Animated.View>
   );
 }
@@ -98,14 +98,14 @@ export default function Home() {
 
   return (
     <Screen tab>
-      <View style={{ flexDirection: rtl ? 'row-reverse' : 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
         <View style={{ flex: 1, gap: 4 }}>
           <T size={13} sub>{date}</T>
           <H1 size={30}>{`${hello}${tr(', ', '، ')}${name || tr('friend', 'يا بطل')}`}</H1>
         </View>
         <View>
           <Btn icon="bell" solid={false} label={tr('Notifications', 'التنبيهات')} onPress={() => router.push('/alerts')} />
-          <Pulse color={PAL.coral} style={{ position: 'absolute', top: 11, [rtl ? 'left' : 'right']: 12, width: 9, height: 9 }}><View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: PAL.coral }} /></Pulse>
+          <Pulse color={PAL.coral} style={{ position: 'absolute', top: 11, end: 12, width: 9, height: 9 }}><View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: PAL.coral }} /></Pulse>
         </View>
       </View>
 
@@ -118,7 +118,7 @@ export default function Home() {
           <LinearGradient colors={['rgba(11,26,18,0)', '#0B1A12']} locations={[0, 0.58]} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 170 }} />
         </View>
         <View style={{ padding: 20, gap: 6 }}>
-          <View style={{ alignSelf: rtl ? 'flex-end' : 'flex-start', flexDirection: rtl ? 'row-reverse' : 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.12)' }}>
+          <View style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.12)' }}>
             <Pulse color="#B9F28A" style={{ width: 7, height: 7 }}><View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: '#B9F28A' }} /></Pulse>
             <T size={13} w={600} color="#FFFFFF">{tr('Starts in', 'تبدأ بعد')} {n(countdown)}</T>
           </View>
@@ -126,8 +126,8 @@ export default function Home() {
           <T size={14} color="rgba(255,255,255,0.75)" lines={1}>{tr('7:30 pm · Al Malqa Courts · Court 3', '٧:٣٠ م · ملاعب الملقا · ملعب ٣')}</T>
         </View>
         <View style={{ position: 'absolute', left: 16, right: 16, bottom: 16, gap: 12 }}>
-          <View style={{ flexDirection: rtl ? 'row-reverse' : 'row', alignItems: 'center', gap: 10 }}>
-            <View style={{ flexDirection: rtl ? 'row-reverse' : 'row', alignItems: 'center' }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               {crew.slice(0, 3).map((id, i) => <View key={id} style={{ marginStart: i ? -10 : 0, borderRadius: 18, borderWidth: 2, borderColor: '#0F2419' }}><Avatar size={32} tone={person(id).tone} /></View>)}
               {left > 0 ? (
                 <Pulse color="rgba(185,242,138,0.6)" style={{ marginStart: -6, width: 34, height: 34 }}>
@@ -149,14 +149,14 @@ export default function Home() {
 
       {/* streak: the number rolls up, the flame breathes, the week fills in */}
       <Press label={tr('Your streak', 'سلسلتك')} onPress={() => router.push('/streak')}
-        style={{ marginTop: 10, borderRadius: 28, backgroundColor: c.card, paddingVertical: 16, paddingHorizontal: 18, flexDirection: rtl ? 'row-reverse' : 'row', alignItems: 'center', gap: 14 }}>
+        style={{ marginTop: 10, borderRadius: 28, backgroundColor: c.card, paddingVertical: 16, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
         <Flicker><Character name="hype" size={58} /></Flicker>
-        <View style={{ flex: 1, gap: 8 }}>
-          <View style={{ flexDirection: rtl ? 'row-reverse' : 'row', alignItems: 'baseline', gap: 6 }}>
+        <View style={{ flex: 1, minWidth: 0, gap: 8 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
             <T size={34} w={600}>{n(String(days))}</T>
             <T size={14} sub>{tr('day streak', 'يوم متتالي')}</T>
           </View>
-          <View style={{ flexDirection: rtl ? 'row-reverse' : 'row', gap: 6 }}>
+          <View style={{ flexDirection: 'row', gap: 4 }}>
             {WEEK.map((d, i) => <PopDot key={i} i={i} on={!!done[i]} label={tr(...d)} />)}
           </View>
         </View>
@@ -164,7 +164,7 @@ export default function Home() {
 
       {/* one smart nudge, not a wall of tiles */}
       <Press label={tr('Hamad is at the gym now', 'حمد في النادي الحين')} onPress={() => router.push('/split')}
-        style={{ marginTop: 10, borderRadius: R.md, backgroundColor: c.card, paddingVertical: 14, paddingHorizontal: 16, flexDirection: rtl ? 'row-reverse' : 'row', alignItems: 'center', gap: 12, overflow: 'hidden' }}>
+        style={{ marginTop: 10, borderRadius: R.md, backgroundColor: c.card, paddingVertical: 14, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 12, overflow: 'hidden' }}>
         <Sweep color="rgba(255,178,122,0.16)" />
         <Pulse color="rgba(255,178,122,0.8)" style={{ width: 10, height: 10 }}><View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: PAL.peach }} /></Pulse>
         <T size={15} style={{ flex: 1 }}>{tr('Hamad is at the gym now · 1 tub share left', 'حمد في النادي الحين · باقي حصة علبة')}</T>

@@ -18,7 +18,7 @@ function Panel({ id, big }: { id: SportId; big?: boolean }) {
       style={{ flex: big ? undefined : 1, height: big ? 100 : 94, borderRadius: big ? 28 : 24, overflow: 'hidden', backgroundColor: c.card }}>
       <LinearGradient colors={dark ? ['#1E1F24', '#141518'] : ['#FAFAFB', '#F1F1F4']} style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0 }} />
       {big ? (
-        <View style={{ flex: 1, flexDirection: rtl ? 'row-reverse' : 'row', alignItems: 'center', paddingHorizontal: 18 }}>
+        <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 18 }}>
           <View style={{ flex: 1, gap: 2 }}>
             <T size={22} w={600}>{tr(...s.name)}</T>
             <T size={12} sub>{tr('12 sessions tonight', '١٢ جلسة الليلة')}</T>
