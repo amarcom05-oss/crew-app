@@ -5,7 +5,7 @@ import { useApp, useL } from '@/store';
 import { useTheme } from '@/theme';
 import { back, Card, CTA, H1, Label, Lead, Pill, Row, Screen, T, Toggle, TopBar, useType } from '@/ui';
 
-const REASONS: [string, string][] = [['Fake account', 'حساب وهمي'], ['Not the same gender', 'مو من نفس الجنس'], ['Rude or harassing', 'مزعج أو يتحرّش'], ["Didn't show up", 'ما حضر'], ['Selling or spam', 'بيع أو سبام'], ['App bug', 'مشكلة في التطبيق']];
+const REASONS: [string, string][] = [['Fake account', 'حساب وهمي'], ['Rude or harassing', 'مزعج أو يتحرّش'], ['Made me uncomfortable', 'ضايقني'], ["Didn't show up", 'ما حضر'], ['Selling or spam', 'بيع أو سبام'], ['App bug', 'مشكلة في التطبيق']];
 
 export default function Problem() {
   const { tr } = useL();

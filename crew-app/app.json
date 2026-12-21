@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Crew",
+    "name": "cro",
     "slug": "crew",
     "scheme": "crew",
     "version": "1.0.0",
@@ -16,7 +16,7 @@
         "ITSAppUsesNonExemptEncryption": false,
         "CFBundleAllowMixedLocalizations": true,
         "CFBundleDevelopmentRegion": "en",
-        "NSCameraUsageDescription": "Crew uses the camera for your safety selfie and to scan a friend's code."
+        "NSCameraUsageDescription": "cro uses the camera for your safety selfie and to scan a friend's code."
       }
     },
     "android": {
@@ -61,7 +61,7 @@
       [
         "expo-image-picker",
         {
-          "cameraPermission": "Crew uses the camera for your safety selfie and to scan a friend's code.",
+          "cameraPermission": "cro uses the camera for your safety selfie and to scan a friend's code.",
           "photosPermission": false,
           "microphonePermission": false
         }
@@ -69,7 +69,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Crew uses the camera for your safety selfie and to scan a friend's code.",
+          "cameraPermission": "cro uses the camera for your safety selfie and to scan a friend's code.",
           "microphonePermission": false,
           "recordAudioAndroid": false
         }

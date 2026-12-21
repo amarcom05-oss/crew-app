@@ -46,5 +46,5 @@
     "@types/react": "*",
     "typescript": "~6.0.3"
   },
-  "description": "Crew · كرو — gym and sports buddy app for Saudi Arabia (V12 design)"
+  "description": "cro · كرو — sports and gym buddy app for Saudi Arabia (v17 design)"
 }

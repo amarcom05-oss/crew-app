@@ -3,7 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useApp, useL } from '@/store';
 import { person, sport } from '@/data';
 import { useTheme } from '@/theme';
-import { More, SportIcon } from '@/icons';
+import { More } from '@/icons';
 import { Card, CTA, Ghost, Num, Pill, Row, Screen, T, Tile, TopBar } from '@/ui';
 import PersonCard from '@/screens/PersonCard';
 
@@ -39,7 +39,7 @@ export default function Buddy() {
         <Tile label={tr('Usually', 'عادةً')}><Num v={tr(...p.usually)} size={20} /></Tile>
       </Row>
       <Row wrap style={{ marginTop: 10 }}>
-        {p.play.map((s) => <Pill key={s} label={tr(...sport(s).name)} icon={<SportIcon id={s} size={18} color={c.ink} />} />)}
+        {p.play.map((s) => <Pill key={s} label={tr(...sport(s).name)} />)}
         <Pill label={inCrew ? tr('In your crew ✓', 'من شلّتك ✓') : tr('Add to crew', 'أضفه لشلّتك')} on={!inCrew} onPress={() => toggle('crew', p.id)} />
       </Row>
       <Card style={{ marginTop: 12, gap: 8 }}>

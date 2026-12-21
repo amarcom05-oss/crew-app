@@ -2,7 +2,7 @@ import { View } from 'react-native';
 import { router } from 'expo-router';
 import { useApp, useL } from '@/store';
 import { glow, LIME, R, useTheme } from '@/theme';
-import { Icon, SportIcon } from '@/icons';
+import { Icon } from '@/icons';
 import { Card, Col, CTA, GDot, Label, Num, Pill, Row, Screen, T, Tile, TopBar } from '@/ui';
 
 const BARS = [3, 4, 2, 5, 4, 5, 4, 3];
@@ -41,7 +41,7 @@ export default function Streak() {
       <Row wrap style={{ marginTop: 8 }}>
         <Tile label={tr('This month', 'هالشهر')}><Num v="17" u={tr('sessions', 'جلسة')} /></Tile>
         <Tile label={tr('With buddies', 'مع أصحاب')}><Num v="82%" /></Tile>
-        <Tile label={tr('Top sport', 'أكثر رياضة')}><Row gap={6}><SportIcon id="padel" size={20} color={c.ink} /><T size={18} w={600}>{tr('Padel', 'بادل')}</T></Row></Tile>
+        <Tile label={tr('Top sport', 'أكثر رياضة')}><T size={18} w={600}>{tr('Padel', 'بادل')}</T></Tile>
       </Row>
       <View style={{ marginTop: 8 }}><Pill label={tr(`Train tonight to hit ${streak + 1} days`, `تمرّن الليلة وتوصل ${streak + 1} يوم`)} icon={<GDot s={8} />} /></View>
     </Screen>

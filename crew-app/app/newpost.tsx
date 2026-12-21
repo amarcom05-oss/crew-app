@@ -4,7 +4,6 @@ import { router } from 'expo-router';
 import { useApp, useL } from '@/store';
 import { PICKABLE, person } from '@/data';
 import { R, useTheme } from '@/theme';
-import { SportIcon } from '@/icons';
 import { Card, CTA, Label, Pill, Row, Screen, Seg, TopBar, useType } from '@/ui';
 
 export default function NewPost() {
@@ -31,7 +30,7 @@ export default function NewPost() {
         </Card>
         <Card style={{ gap: 8 }}>
           <Label>{tr('Sport', 'الرياضة')}</Label>
-          <Row wrap>{PICKABLE.slice(0, 6).map((s) => <Pill key={s.id} label={tr(...s.name)} on={sp === s.id} icon={(fg) => <SportIcon id={s.id} size={16} color={fg} />} onPress={() => setSp(s.id)} />)}</Row>
+          <Row wrap>{PICKABLE.slice(0, 6).map((s) => <Pill key={s.id} label={tr(...s.name)} on={sp === s.id} onPress={() => setSp(s.id)} />)}</Row>
         </Card>
         <Card style={{ gap: 8 }}>
           <Label>{tr('Tag your crew', 'اذكر شلّتك')}</Label>

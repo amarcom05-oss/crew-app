@@ -1,10 +1,12 @@
-import { ReactNode, useEffect, useRef } from 'react';
+import { ReactNode, useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, ScrollView, StyleProp, StyleSheet, Text, TextStyle, View, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { useL } from './store';
-import { glow, LIME, R, useTheme } from './theme';
+import { LinearGradient } from 'expo-linear-gradient';
+import { COURT, glow, PAL, pairFor, R, RED, RED_TEXT, useTheme } from './theme';
+import { Lights } from './look';
 import { Icon, IconName } from './icons';
 
 /* ---------------- type ----------------
@@ -120,7 +122,7 @@ export function Btn({ icon, onPress, size = 48, solid = true, label, danger }: {
   const { c } = useTheme();
   const fg = solid || danger ? '#FFFFFF' : c.ink;
   return (
-    <Press label={label} onPress={onPress} style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: danger ? '#FF453A' : solid ? c.btn : c.card, alignItems: 'center', justifyContent: 'center' }}>
+    <Press label={label} onPress={onPress} style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: danger ? RED : solid ? c.btn : c.card, alignItems: 'center', justifyContent: 'center' }}>
       {typeof icon === 'string' ? <Icon name={icon as IconName} color={fg} /> : icon}
     </Press>
   );
@@ -139,14 +141,33 @@ export function TopBar({ title, right, onBack }: { title?: string; right?: React
   );
 }
 
-/** The black pill button pinned at the bottom of a screen. */
-export function CTA({ label, onPress, dot = true, disabled, secondary, onSecondary, danger }: { label: string; onPress?: () => void; dot?: boolean; disabled?: boolean; secondary?: string; onSecondary?: () => void; danger?: boolean }) {
-  const { c } = useTheme();
+/**
+ * The main pill button. Light mode: ink button with two soft colour lights low inside that spill just past the
+ * bottom edge and drift together. Dark mode: dark glass with a top sheen, a thin coloured rim and the light kept inside.
+ * Colours are a soft pair picked from the label, so neighbouring screens differ but never turn rainbow.
+ */
+export function CTA({ label, onPress, dot = true, disabled, secondary, onSecondary, danger, colors }: { label: string; onPress?: () => void; dot?: boolean; disabled?: boolean; secondary?: string; onSecondary?: () => void; danger?: boolean; colors?: [string, string] }) {
+  const { dark } = useTheme();
+  const [size, setSize] = useState({ w: 0, h: 0 });
+  const [g1, g2] = colors ?? pairFor(label);
+  void dot;
   return (
     <View style={{ gap: 2 }}>
-      <Press disabled={disabled} onPress={onPress} label={label} style={{ paddingVertical: 17, paddingHorizontal: 24, borderRadius: R.pill, backgroundColor: danger ? '#FF453A' : c.btn, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
-        <T size={17} w={600} color="#FFFFFF" align="center">{label}</T>
-        {dot && !danger ? <GDot s={8} /> : null}
+      <Press disabled={disabled} onPress={onPress} label={label}
+        style={[{ borderRadius: R.pill, overflow: dark ? 'hidden' : 'visible', backgroundColor: danger ? RED : dark ? '#1B1C22' : '#15161A' },
+          !danger && dark ? { shadowColor: g2, shadowOpacity: 0.35, shadowRadius: 14, shadowOffset: { width: 0, height: 8 } } : null]}>
+        <View onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })} style={{ paddingVertical: 17, paddingHorizontal: 24, alignItems: 'center', justifyContent: 'center' }}>
+          {!danger && dark ? <LinearGradient colors={['#3A3D46', '#1B1C22', '#131418']} locations={[0, 0.55, 1]} style={StyleSheet.absoluteFill} /> : null}
+          {!danger && size.w ? <Lights g1={g1} g2={g2} w={size.w} h={size.h} inside={dark} /> : null}
+          {!danger && dark ? (
+            <>
+              <View pointerEvents="none" style={{ position: 'absolute', left: 18, right: 18, top: 0, height: 1, backgroundColor: 'rgba(255,255,255,0.24)' }} />
+              <LinearGradient pointerEvents="none" colors={[g1, g2]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ position: 'absolute', left: 14, right: 14, bottom: 0, height: 1.5, opacity: 0.85 }} />
+            </>
+          ) : null}
+          {!danger && !dark ? <View pointerEvents="none" style={{ position: 'absolute', left: 18, right: 18, top: 0, height: 1, backgroundColor: 'rgba(255,255,255,0.16)' }} /> : null}
+          <T size={17} w={600} color="#FFFFFF" align="center">{label}</T>
+        </View>
       </Press>
       {secondary ? (
         <Press onPress={onSecondary} label={secondary} style={{ padding: 12 }}>
@@ -211,7 +232,8 @@ export function Toggle({ value, onChange, label }: { value: boolean; onChange?: 
   }, [value]);
   return (
     <Pressable accessibilityRole="switch" accessibilityLabel={label} accessibilityState={{ checked: value }} onPress={() => { tap(); onChange?.(!value); }}
-      style={[{ width: 52, height: 32, borderRadius: 16, backgroundColor: value ? LIME : c.line, justifyContent: 'center' }, value ? glow(LIME, 6) : null]}>
+      style={{ width: 52, height: 32, borderRadius: 16, backgroundColor: c.line, justifyContent: 'center', overflow: 'hidden' }}>
+      {value ? <LinearGradient colors={[PAL.pink, PAL.peri]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} /> : null}
       <Animated.View style={{ position: 'absolute', start: a.interpolate({ inputRange: [0, 1], outputRange: [3, 23] }), width: 26, height: 26, borderRadius: 13, backgroundColor: '#FFFFFF', shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 3, shadowOffset: { width: 0, height: 2 }, elevation: 2 }} />
     </Pressable>
   );
@@ -228,8 +250,8 @@ export function Stepper({ value, onChange, min = 2, max = 12 }: { value: number;
 }
 
 /* ---------------- surfaces ---------------- */
-export function GDot({ c = LIME, s = 10 }: { c?: string; s?: number }) {
-  return <View style={[{ width: s, height: s, borderRadius: s / 2, backgroundColor: c }, glow(c, s)]} />;
+export function GDot({ c = PAL.lilac, s = 10 }: { c?: string; s?: number }) {
+  return <View style={[{ width: s, height: s, borderRadius: s / 2, backgroundColor: c, opacity: 0.9 }, glow(c, s * 0.8)]} />;
 }
 
 export function Card({ children, style, onPress, radius = R.md, dark: inv }: { children: ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void; radius?: number; dark?: boolean }) {
@@ -275,12 +297,13 @@ export function Steps({ n, of = 4 }: { n: number; of?: number }) {
   );
 }
 
-export function Slots({ f, n, color = LIME, s = 12 }: { f: number; n: number; color?: string; s?: number }) {
+export function Slots({ f, n, color, s = 12 }: { f: number; n: number; color?: string; s?: number }) {
   const { c } = useTheme();
+  void color; // level dots are plain ink now; the old per-sport colour is ignored
   return (
     <View style={{ flexDirection: 'row', gap: 5, flexWrap: 'wrap' }}>
       {Array.from({ length: n }).map((_, i) => (
-        <View key={i} style={[{ width: s, height: s, borderRadius: s / 2 }, i < f ? [{ backgroundColor: color }, glow(color, 4)] : { borderWidth: 1.5, borderStyle: 'dashed', borderColor: c.sub }]} />
+        <View key={i} style={[{ width: s, height: s, borderRadius: s / 2 }, i < f ? { backgroundColor: c.ink } : { borderWidth: 1.5, borderStyle: 'dashed', borderColor: c.sub }]} />
       ))}
     </View>
   );
@@ -299,7 +322,7 @@ export function Avatar({ size = 48, tone = '#D6D6DA', ring }: { size?: number; t
 }
 
 /** Top-down padel court. */
-export function Court({ w, h, color = '#2F6FD6', ball = '#FFD60A' }: { w: number; h: number; color?: string; ball?: string }) {
+export function Court({ w, h, color = COURT[0], ball = '#E9FF7A' }: { w: number; h: number; color?: string; ball?: string }) {
   const L = 'rgba(255,255,255,0.8)';
   return (
     <View style={[{ width: w, height: h, borderRadius: 10, backgroundColor: color }, { shadowColor: color, shadowOpacity: 0.4, shadowRadius: 12, shadowOffset: { width: 0, height: 6 } }]}>
@@ -337,9 +360,9 @@ export function Option({ icon, title, sub, onPress, danger }: { icon: ReactNode;
   const { c } = useTheme();
   return (
     <Press onPress={onPress} label={title} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 12, borderRadius: 22, backgroundColor: c.card }}>
-      <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: danger ? '#FF453A' : c.btn, alignItems: 'center', justifyContent: 'center' }}>{icon}</View>
+      <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: danger ? RED : c.btn, alignItems: 'center', justifyContent: 'center' }}>{icon}</View>
       <View style={{ flex: 1, gap: 2 }}>
-        <T size={16} w={600} color={danger ? '#FF453A' : undefined}>{title}</T>
+        <T size={16} w={600} color={danger ? RED_TEXT : undefined}>{title}</T>
         <Label>{sub}</Label>
       </View>
       <Icon name="next" color={c.sub} />

@@ -9,7 +9,7 @@ export default function Privacy() {
   const { c } = useTheme();
   const st = useApp();
   const opts: { id: FindMe; t: string; s: string }[] = [
-    { id: 'nearby', t: tr('Everyone nearby', 'كل اللي قريبين'), s: tr('Same gender within 5 km', 'نفس الجنس خلال ٥ كم') },
+    { id: 'nearby', t: tr('Everyone nearby', 'كل اللي قريبين'), s: tr('Anyone within 5 km', 'أي أحد خلال ٥ كم') },
     { id: 'gym', t: tr('Same gym only', 'نفس النادي بس'), s: tr('Recommended', 'ننصح فيه') },
     { id: 'crew', t: tr('Crew only', 'الشلّة بس'), s: tr('Hidden from Find', 'ما تطلع في اكتشف') },
   ];

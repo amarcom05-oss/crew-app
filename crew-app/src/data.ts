@@ -7,7 +7,7 @@ export type B = [string, string];
 export type SportId = 'padel' | 'football' | 'gym' | 'running' | 'tennis' | 'basketball' | 'volleyball' | 'cycling' | 'hiking' | 'pingpong' | 'stretch';
 
 export const SPORTS: { id: SportId; name: B; img: any; color: string }[] = [
-  { id: 'padel', name: ['Padel', 'بادل'], img: require('../assets/sports/padel.jpg'), color: '#2F6FD6' },
+  { id: 'padel', name: ['Padel', 'بادل'], img: require('../assets/sports/padel.jpg'), color: '#2E7351' },
   { id: 'football', name: ['Football', 'كورة'], img: require('../assets/sports/football.jpg'), color: '#2E9E4F' },
   { id: 'gym', name: ['Gym', 'جيم'], img: require('../assets/sports/gym.jpg'), color: '#141414' },
   { id: 'running', name: ['Run & walk', 'مشي وجري'], img: require('../assets/sports/running.jpg'), color: '#FF6B3D' },

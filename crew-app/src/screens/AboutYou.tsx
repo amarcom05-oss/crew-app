@@ -4,7 +4,6 @@ import { router } from 'expo-router';
 import { useApp, useL, Level } from '@/store';
 import { LEVELS, PICKABLE } from '@/data';
 import { useTheme } from '@/theme';
-import { SportIcon } from '@/icons';
 import { back, Col, CTA, H1, Label, Pill, Row, Screen, Seg, Steps, TopBar, useType } from '@/ui';
 
 /** Sign-up step 3, reused as "Edit profile". */
@@ -35,7 +34,7 @@ export default function AboutYou({ edit = false }: { edit?: boolean }) {
         <Row wrap>
           {PICKABLE.map((s) => {
             const on = st.sports.includes(s.id);
-            return <Pill key={s.id} on={on} label={tr(...s.name)} icon={(fg) => <SportIcon id={s.id} size={18} color={fg} />} onPress={() => st.toggle('sports', s.id)} />;
+            return <Pill key={s.id} on={on} label={tr(...s.name)} onPress={() => st.toggle('sports', s.id)} />;
           })}
         </Row>
       </Col>

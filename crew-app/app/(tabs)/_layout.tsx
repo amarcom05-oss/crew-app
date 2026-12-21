@@ -5,6 +5,8 @@ import { useL } from '@/store';
 import { useTheme } from '@/theme';
 import { Dots, Icon, IconName } from '@/icons';
 import { Press, T } from '@/ui';
+import { OrbitLights } from '@/look';
+import { PAL } from '@/theme';
 
 const TABS: { name: string; icon: IconName; en: string; ar: string }[] = [
   { name: 'home', icon: 'home', en: 'Home', ar: 'الرئيسية' },
@@ -37,7 +39,9 @@ function TabBar({ state }: any) {
           );
         })}
       </View>
-      <Press label={tr('Create', 'إنشاء')} onPress={() => router.push('/action')} style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: c.btn, alignItems: 'center', justifyContent: 'center' }}>
+      {/* only the create button glows: two soft colours circling inside it */}
+      <Press label={tr('Create', 'إنشاء')} onPress={() => router.push('/action')} style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: c.btn, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', shadowColor: PAL.lilac, shadowOpacity: 0.45, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } }}>
+        <OrbitLights g1={PAL.aqua} g2={PAL.lilac} size={56} />
         <Dots />
       </Press>
     </View>

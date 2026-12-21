@@ -41,7 +41,7 @@ export default function Safety() {
       <View style={{ marginTop: 14 }}><Steps n={2} /></View>
       <View style={{ marginTop: 22 }}>
         <H1>{tr('Safety first', 'الأمان أولًا')}</H1>
-        <Lead>{tr("You'll only see and match with people of the same gender.", 'بتشوف وتتواصل بس مع ناس من نفس جنسك.')}</Lead>
+        <Lead>{tr("Everyone on cro is ID-verified, so you always know who you're playing with.", 'كل اللي في كرو موثّقين بالهوية، فتعرف دايم مع مين تلعب.')}</Lead>
       </View>
       <Row style={{ marginTop: 18 }}>
         {g('male', tr('Men', 'رجال'), tr('Match with men', 'تتواصل مع الرجال'))}

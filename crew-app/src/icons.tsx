@@ -65,6 +65,8 @@ export function Dots({ size = 22, color = '#FFFFFF' }: { size?: number; color?: 
   );
 }
 
+import { Character, SPORT_CHAR } from './look';
+
 const S: Record<SportId, string> = {
   padel: 'M24 5c8 0 13 6 13 13 0 8-6 13-13 14-7-1-13-6-13-14 0-7 5-13 13-13zM21 32h6l-1 11h-4z',
   football: 'M41 24a17 17 0 1 1-34 0 17 17 0 0 1 34 0zM24 17l6.5 4.7-2.5 7.6h-8l-2.5-7.6z',
@@ -79,7 +81,10 @@ const S: Record<SportId, string> = {
   stretch: 'M28 10a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM24 16v12M10 20l14 4 14-4M12 40c4-6 8-8 12-8s8 2 12 8M8 40h32',
 };
 
+/** A sport's mark. Sports with a character show the character; the rest keep a simple line drawing. */
 export function SportIcon({ id, size = 22, color = '#141414', thin = false }: { id: SportId; size?: number; color?: string; thin?: boolean }) {
+  const ch = SPORT_CHAR[id];
+  if (ch) return <Character name={ch} size={Math.round(size * 1.5)} />;
   return (
     <Svg width={size} height={size} viewBox="0 0 48 48" fill="none">
       <Path d={S[id]} stroke={color} strokeWidth={thin ? 1.2 : 2.4} strokeLinecap="round" strokeLinejoin="round" />

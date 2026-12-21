@@ -3,14 +3,14 @@ import { router } from 'expo-router';
 import { useApp, useL, Level } from '@/store';
 import { DAYS, LEVELS, PICKABLE, TIMES, VENUES } from '@/data';
 import { GREEN, useTheme } from '@/theme';
-import { Icon, SportIcon } from '@/icons';
+import { Icon } from '@/icons';
 import { Card, Col, CTA, GDot, Label, Num, Pill, Row, Screen, Seg, Stepper, T, Tile, TopBar, useType } from '@/ui';
 
 export default function Create() {
   const { tr } = useL();
   const { c } = useTheme();
   const type = useType();
-  const { draft, setDraft, hosted, set, gender } = useApp();
+  const { draft, setDraft, hosted, set } = useApp();
   const v = VENUES[draft.venue];
   const post = () => {
     const id = `h${Date.now()}`;
@@ -23,7 +23,7 @@ export default function Create() {
       <Row wrap style={{ marginTop: 16 }}>
         {PICKABLE.map((s) => {
           const on = draft.sport === s.id;
-          return <Pill key={s.id} label={tr(...s.name)} on={on} icon={(fg) => <SportIcon id={s.id} size={18} color={fg} />} onPress={() => setDraft({ sport: s.id })} />;
+          return <Pill key={s.id} label={tr(...s.name)} on={on} onPress={() => setDraft({ sport: s.id })} />;
         })}
       </Row>
       <View style={{ marginTop: 14, gap: 8 }}>
@@ -49,7 +49,7 @@ export default function Create() {
           <TextInput value={draft.note} onChangeText={(t) => setDraft({ note: t })} multiline placeholder={tr('If it rains we move indoors. Pay at the desk.', 'إذا مطرت نروح للملعب الداخلي. والدفع عند الاستقبال.')} placeholderTextColor={c.sub}
             style={[type(15), { color: c.ink, minHeight: 44, textAlignVertical: 'top' }]} />
         </Card>
-        <Pill label={gender === 'female' ? tr('Visible to women only · same gender', 'يطلع للنساء بس · نفس الجنس') : tr('Visible to men only · same gender', 'يطلع للرجال بس · نفس الجنس')} icon={<GDot c={GREEN} s={8} />} />
+        <Pill label={tr('Visible to everyone nearby', 'يطلع لكل اللي قريبين')} icon={<GDot c={GREEN} s={8} />} />
       </View>
     </Screen>
   );
