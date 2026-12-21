@@ -40,7 +40,7 @@ function TabBar({ state }: any) {
         })}
       </View>
       {/* only the create button glows: two soft colours circling inside it */}
-      <Press label={tr('Create', 'إنشاء')} onPress={() => router.push('/action')} style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: c.btn, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', shadowColor: PAL.lilac, shadowOpacity: 0.45, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } }}>
+      <Press label={tr('Create', 'إنشاء')} onPress={() => router.push('/action')} style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: '#141518', borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
         <OrbitLights g1={PAL.aqua} g2={PAL.lilac} size={56} />
         <Dots />
       </Press>

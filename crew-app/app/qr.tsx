@@ -14,7 +14,7 @@ export default function QR() {
   const [tab, setTab] = useState(0);
   const [perm, ask] = useCameraPermissions();
   const done = useRef(false);
-  const code = `CRW-${(phone || '00007K2Q').slice(-4).toUpperCase()}`;
+  const code = `CRO-${(phone || '00007K2Q').slice(-4).toUpperCase()}`;
 
   const onScan = ({ data }: { data: string }) => {
     if (done.current || !data.startsWith('crew://add/')) return;

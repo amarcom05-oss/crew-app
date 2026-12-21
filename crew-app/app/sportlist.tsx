@@ -4,7 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useApp, useL } from '@/store';
 import { openFor, sport, SportId } from '@/data';
 import { PAL, useTheme } from '@/theme';
-import { SportBanner } from '@/look';
+import { SportBanner } from '@/banners';
 import { back, Btn, Card, Col, CTA, Label, Pill, Row, Screen, Slots, T } from '@/ui';
 
 export default function SportList() {

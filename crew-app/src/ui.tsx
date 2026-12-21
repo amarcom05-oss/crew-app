@@ -155,17 +155,13 @@ export function CTA({ label, onPress, dot = true, disabled, secondary, onSeconda
     <View style={{ gap: 2 }}>
       <Press disabled={disabled} onPress={onPress} label={label}
         style={[{ borderRadius: R.pill, overflow: dark ? 'hidden' : 'visible', backgroundColor: danger ? RED : dark ? '#1B1C22' : '#15161A' },
-          !danger && dark ? { shadowColor: g2, shadowOpacity: 0.35, shadowRadius: 14, shadowOffset: { width: 0, height: 8 } } : null]}>
+null]}>
         <View onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })} style={{ paddingVertical: 17, paddingHorizontal: 24, alignItems: 'center', justifyContent: 'center' }}>
-          {!danger && dark ? <LinearGradient colors={['#3A3D46', '#1B1C22', '#131418']} locations={[0, 0.55, 1]} style={StyleSheet.absoluteFill} /> : null}
+          {!danger && dark ? <LinearGradient colors={['#2A2C33', '#17181C']} style={[StyleSheet.absoluteFill, { borderRadius: R.pill }]} /> : null}
           {!danger && size.w ? <Lights g1={g1} g2={g2} w={size.w} h={size.h} inside={dark} /> : null}
-          {!danger && dark ? (
-            <>
-              <View pointerEvents="none" style={{ position: 'absolute', left: 18, right: 18, top: 0, height: 1, backgroundColor: 'rgba(255,255,255,0.24)' }} />
-              <LinearGradient pointerEvents="none" colors={[g1, g2]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ position: 'absolute', left: 14, right: 14, bottom: 0, height: 1.5, opacity: 0.85 }} />
-            </>
-          ) : null}
-          {!danger && !dark ? <View pointerEvents="none" style={{ position: 'absolute', left: 18, right: 18, top: 0, height: 1, backgroundColor: 'rgba(255,255,255,0.16)' }} /> : null}
+          {/* dark: one faint even edge all the way round, no straight lines that poke out of the curve */}
+          {!danger && dark ? <View pointerEvents="none" style={{ ...StyleSheet.absoluteFillObject, borderRadius: R.pill, borderWidth: 1, borderColor: 'rgba(255,255,255,0.09)' }} /> : null}
+          
           <T size={17} w={600} color="#FFFFFF" align="center">{label}</T>
         </View>
       </Press>
