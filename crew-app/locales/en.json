@@ -1,9 +1,9 @@
 {
   "ios": {
-    "CFBundleDisplayName": "Crew",
-    "NSCameraUsageDescription": "Crew uses the camera for your safety selfie and to scan a friend's code."
+    "CFBundleDisplayName": "cro",
+    "NSCameraUsageDescription": "cro uses the camera for your safety selfie and to scan a friend's code."
   },
   "android": {
-    "app_name": "Crew"
+    "app_name": "cro"
   }
 }

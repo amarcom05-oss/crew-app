@@ -5,7 +5,7 @@ import { back, Col, CTA, Screen, Seg, T, TopBar } from '@/ui';
 
 type B = [string, string];
 const TERMS: [B, B][] = [
-  [['Same-gender only', 'نفس الجنس بس'], ['Crew only shows you people of your own gender. Trying to get around this ends your account.', 'كرو يوريك بس ناس من نفس جنسك. أي محاولة للتحايل على هذا توقف حسابك.']],
+  [['Respect everyone', 'احترم الكل'], ['cro is for everyone. Harassing or making anyone uncomfortable ends your account.', 'كرو للكل. أي إزعاج أو مضايقة لأي أحد توقف حسابك.']],
   [['Respect the crew', 'احترم الشلّة'], ['No-shows, harassment or selling in chats can get you removed.', 'الغياب بدون عذر أو الإزعاج أو البيع في المحادثات ممكن يوقف حسابك.']],
   [['Payments', 'الدفع'], ['Courts and splits are paid between members at the venue. Crew never holds your money.', 'الملاعب والتقسيمات تندفع بين الأعضاء في المكان، وكرو ما يمسك فلوسك.']],
 ];

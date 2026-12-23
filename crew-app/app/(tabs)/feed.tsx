@@ -34,7 +34,7 @@ export default function Feed() {
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -16, marginTop: 16 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 10 }}>
         {story(tr('You', 'أنت'), <View><Avatar size={64} /><View style={{ position: 'absolute', end: -2, bottom: -2, width: 24, height: 24, borderRadius: 12, backgroundColor: c.btn, borderWidth: 3, borderColor: c.bg, alignItems: 'center', justifyContent: 'center' }}><T size={14} w={600} color="#FFFFFF" align="center" style={{ lineHeight: 16 }}>+</T></View></View>, false, () => router.push('/newpost'))}
-        {story(tr('Padel crew', 'شلّة البادل'), ring('p2', '#2F6FD6'))}
+        {story(tr('Padel crew', 'شلّة البادل'), ring('p2', '#2E7351'))}
         {story(tr('Faisal', 'فيصل'), ring('p1'))}
         {story(tr('Nawaf', 'نواف'), ring('p2'))}
         {story(tr('Yazeed', 'يزيد'), <View style={{ padding: 3 }}><Avatar size={58} tone={person('p4').tone} /></View>, true)}

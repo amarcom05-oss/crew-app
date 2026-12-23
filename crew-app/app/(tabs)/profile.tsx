@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useApp, useL } from '@/store';
 import { GYMS, sport } from '@/data';
 import { GREEN, useTheme } from '@/theme';
-import { Icon, SportIcon } from '@/icons';
+import { Icon } from '@/icons';
 import { Avatar, Btn, Col, GDot, Group, H1, Line, Num, Pill, Row, Screen, T, Tile } from '@/ui';
 
 export default function Profile() {
@@ -35,7 +35,7 @@ export default function Profile() {
         <Tile label={tr('Shows up', 'التزام')}><Num v="98%" /></Tile>
       </Row>
       <Row wrap style={{ marginTop: 10 }}>
-        {st.sports.map((id) => <Pill key={id} label={tr(...sport(id).name)} icon={<SportIcon id={id} size={18} color={c.ink} />} />)}
+        {st.sports.map((id) => <Pill key={id} label={tr(...sport(id).name)} />)}
       </Row>
       <View style={{ marginTop: 14 }}>
         <Group>

@@ -70,7 +70,7 @@ export const SPECS: Record<SportId, Spec> = {
   },
   padel: {
     deep: '#0A1934', code: 'L',
-    w: 290, h: 160, r: 14, color: '#2F6FD6', acc: '#FFD60A',
+    w: 290, h: 160, r: 14, color: '#2E7351', acc: '#FFD60A',
     marks: () => (
       <>
         <Rect x={1} y={1} width={288} height={158} rx={14} stroke={L} strokeWidth={2} fill="none" />

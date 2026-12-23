@@ -99,7 +99,7 @@ export default function Chat() {
       </ScrollView>
       <Row style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: ins.bottom + 12 }}>
         <Btn icon="cal" size={52} label={tr('Propose a session', 'اقترح جلسة')} onPress={() => router.push('/create')} />
-        <TextInput value={text} onChangeText={setText} onSubmitEditing={send} returnKeyType="send" placeholder={rec ? tr('Recording… tap mic to send', 'يسجّل… اضغط المايك للإرسال') : tr('Message', 'اكتب رسالة')} placeholderTextColor={rec ? '#FF453A' : c.sub}
+        <TextInput value={text} onChangeText={setText} onSubmitEditing={send} returnKeyType="send" placeholder={rec ? tr('Recording… tap mic to send', 'يسجّل… اضغط المايك للإرسال') : tr('Message', 'اكتب رسالة')} placeholderTextColor={rec ? '#D92D20' : c.sub}
           style={[type(15), { flex: 1, color: c.ink, backgroundColor: c.card, borderRadius: 999, paddingHorizontal: 18, paddingVertical: 13 }]} />
         {text.trim()
           ? <Btn icon="send" size={52} label={tr('Send', 'إرسال')} onPress={send} />
