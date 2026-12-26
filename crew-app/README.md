@@ -36,14 +36,17 @@ npx eas-cli submit --platform ios --latest                  # send to TestFlight
 ## How text never gets clipped (the old Android bug)
 
 - Every pill, chip and button is sized by **padding**, never a fixed height.
-- Arabic uses **IBM Plex Sans Arabic** with 1.55× line height and no tightened letter spacing (`src/ui.tsx → useType`).
+- Arabic uses **Baloo Bhaijaan 2** (English: Nunito) with taller lines and no tightened letter spacing; iPhone uses its own rounded system font (`src/kit.tsx → useType`).
+- Inside a right-to-left view, phones swap `textAlign` left/right. Use the `T` component from `src/kit.tsx`, never a raw `textAlign`.
 - Arabic flips the whole layout with the `direction` style, so it switches instantly without restarting; back/next arrows mirror; phone numbers, codes and scores stay left-to-right.
 
 ## Code map
 
 ```
 app/            one file per screen (expo-router)
-src/ui.tsx      design system: T, Screen, CTA, Pill, Seg, Toggle, Card, Sheet, Avatar, Court…
+src/kit.tsx     design system: T, Screen, Go, Chip, Seg, Sheet, Who, Pick…
+src/cro.tsx     the living characters (shapes in croShapes.js)
+src/s/          the screens, one file per area
 src/theme.ts    light/dark colours, lime glow
 src/store.ts    app state saved on the phone (zustand + AsyncStorage) and useL() for EN/AR text
 src/data.ts     sample people, sessions, chats — replace with the backend

@@ -1,13 +1,16 @@
 import { useEffect, useState } from 'react';
-import { Alert, Platform, Pressable, Text, View } from 'react-native';
+import { Alert, I18nManager, Platform, Pressable, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { useFonts, InterTight_400Regular, InterTight_500Medium, InterTight_600SemiBold } from '@expo-google-fonts/inter-tight';
-import { IBMPlexSansArabic_400Regular, IBMPlexSansArabic_500Medium, IBMPlexSansArabic_600SemiBold } from '@expo-google-fonts/ibm-plex-sans-arabic';
+import { useFonts, Nunito_500Medium, Nunito_600SemiBold } from '@expo-google-fonts/nunito';
+import { BalooBhaijaan2_500Medium, BalooBhaijaan2_600SemiBold } from '@expo-google-fonts/baloo-bhaijaan-2';
 import { useApp } from '@/store';
 import { useTheme } from '@/theme';
+
+/* The app turns itself right-to-left from its own language setting, whatever the phone's language is. */
+if (Platform.OS !== 'web') { I18nManager.allowRTL(false); I18nManager.swapLeftAndRightInRTL(false); }
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -49,8 +52,7 @@ const SHEETS = ['action', 'comments', 'report', 'time', 'delete'];
 
 export default function RootLayout() {
   const [fonts, fontError] = useFonts({
-    InterTight_400Regular, InterTight_500Medium, InterTight_600SemiBold,
-    IBMPlexSansArabic_400Regular, IBMPlexSansArabic_500Medium, IBMPlexSansArabic_600SemiBold,
+    Nunito_500Medium, Nunito_600SemiBold, BalooBhaijaan2_500Medium, BalooBhaijaan2_600SemiBold,
   });
   const hydrated = useHydrated();
   const lang = useApp((s) => s.lang);
@@ -72,11 +74,11 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <StatusBar style={dark ? 'light' : 'dark'} />
       {/* `direction` mirrors every row in Arabic instantly, without restarting the app. */}
-      <View style={{ flex: 1, direction: rtl ? 'rtl' : 'ltr', backgroundColor: c.bg }}>
+      <View {...(Platform.OS === 'web' ? ({ lang } as object) : null)} style={{ flex: 1, direction: rtl ? 'rtl' : 'ltr', backgroundColor: c.bg }}>
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg }, animation: rtl ? 'slide_from_left' : 'slide_from_right' }}>
           <Stack.Screen name="index" options={{ animation: 'none' }} />
           <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
-          <Stack.Screen name="story" options={{ animation: 'fade', contentStyle: { backgroundColor: '#000' } }} />
+          <Stack.Screen name="story" options={{ animation: 'fade', contentStyle: { backgroundColor: c.bg } }} />
           {SHEETS.map((n) => (
             <Stack.Screen key={n} name={n} options={{ presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }} />
           ))}

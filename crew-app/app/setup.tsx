@@ -1,5 +1,1 @@
-import AboutYou from '@/screens/AboutYou';
-
-export default function Setup() {
-  return <AboutYou />;
-}
+export { Setup as default } from '@/s/start';

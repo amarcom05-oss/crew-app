@@ -5,13 +5,14 @@ import type { SportId } from './data';
 
 export type Lang = 'en' | 'ar';
 export type Appearance = 'light' | 'dark' | 'auto';
-export type Gender = 'male' | 'female';
 export type Level = 0 | 1 | 2;
 export type Slot = 'morning' | 'afternoon' | 'evening' | 'late';
 export type FindMe = 'nearby' | 'gym' | 'crew';
 
 export type MySession = { id: string; sport: SportId; day: number; time: number; venue: number; players: number; level: Level; note: string };
 export type Draft = { sport: SportId; day: number; time: number; venue: number; players: number; level: Level; note: string };
+/** One thing said in a chat: words, a voice note or a sticker. */
+export type Said = { me: boolean; who?: string; text?: string; voice?: string; sticker?: number; invite?: boolean };
 export type Post = { id: string; text: string; sport: SportId; at: number };
 
 function deviceLang(): Lang {
@@ -28,15 +29,20 @@ const fresh = {
   appearance: 'auto' as Appearance,
   onboarded: false,
   phone: '',
-  gender: null as Gender | null,
   selfie: null as string | null,
   name: '',
   sports: ['padel', 'gym', 'running'] as SportId[],
+  pains: [] as number[],
+  goals: [0] as number[],
+  onlyVerified: false,
+  clubs: ['c1'] as string[],
+  going: ['e1'] as string[],
+  chats: {} as Record<string, Said[]>,
   level: 1 as Level,
-  days: [1, 2, 4] as number[],
+  days: [1, 3, 5] as number[],
   slot: 'evening' as Slot,
   gym: 0,
-  ramadan: true,
+  ramadan: false,
   reminders: true,
   crewActivity: false,
   findMe: 'gym' as FindMe,
@@ -47,9 +53,9 @@ const fresh = {
   hosted: [] as MySession[],
   draft: { sport: 'padel', day: 0, time: 2, venue: 0, players: 4, level: 1, note: '' } as Draft,
   splitClaimed: false,
-  mySplit: null as null | { shares: number; flavour: number },
+  mySplit: null as null | { product: number; shares: number; flavour: number },
   blocked: ['b1', 'b2'] as string[],
-  crew: ['p1', 'p2', 'p3', 'p4', 'p5', 'p6'] as string[],
+  crew: ['saud', 'mishal', 'reem', 'faisal', 'turki', 'noura'] as string[],
   requests: ['r1', 'r2'] as string[],
   liked: [] as string[],
   posts: [] as Post[],
@@ -60,7 +66,7 @@ type Data = typeof fresh;
 type Actions = {
   set: (p: Partial<Data>) => void;
   setDraft: (p: Partial<Draft>) => void;
-  toggle: (key: 'sports' | 'days' | 'joined' | 'liked' | 'crew' | 'blocked', value: any) => void;
+  toggle: (key: 'sports' | 'days' | 'joined' | 'liked' | 'crew' | 'blocked' | 'clubs' | 'going' | 'pains' | 'goals', value: any) => void;
   reset: () => void;
 };
 
@@ -76,7 +82,7 @@ export const useApp = create<Data & Actions>()(
       },
       reset: () => set({ ...fresh, lang: get().lang, appearance: get().appearance }),
     }),
-    { name: 'crew-v2', storage: createJSONStorage(() => AsyncStorage) },
+    { name: 'cro-v3', storage: createJSONStorage(() => AsyncStorage) },
   ),
 );
 
@@ -85,5 +91,9 @@ export function useL() {
   const lang = useApp((s) => s.lang);
   const rtl = lang === 'ar';
   const tr = (en: string, ar: string) => (rtl ? ar : en);
-  return { tr, rtl, lang };
+  /** Numbers in the reader's own digits. */
+  const n = (v: string | number) => (rtl ? String(v).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]).replace('.', '٫') : String(v));
+  /** One of a [English, Arabic] pair, digits included. */
+  const b = (p: readonly [string, string] | string) => (typeof p === 'string' ? n(p) : rtl ? p[1] : p[0]);
+  return { tr, rtl, lang, n, b };
 }
