@@ -1,4 +1,4 @@
-import { createContext, ReactNode, useContext, useEffect, useId, useRef, useState } from 'react';
+import { Children, createContext, isValidElement, ReactNode, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Animated, Easing, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleProp, StyleSheet, Text, TextInput, TextInputProps, TextStyle, useWindowDimensions, View, ViewStyle } from 'react-native';
 import Svg, { Defs, Ellipse, G, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -50,20 +50,26 @@ export const buzz = () => { Haptics.selectionAsync().catch(() => {}); };
 export const go = (to: string, params?: Record<string, any>) => router.push(params ? ({ pathname: to, params } as any) : (to as any));
 export const back = () => (router.canGoBack() ? router.back() : router.replace('/home' as any));
 
+const Tap = Animated.createAnimatedComponent(Pressable);
+/** Everything you can tap. It gives under the finger at once and springs back. */
 export function Press({ onPress, children, style, label, disabled, on }: { onPress?: () => void; children: ReactNode; style?: StyleProp<ViewStyle>; label?: string; disabled?: boolean; on?: boolean }) {
+  const a = useRef(new Animated.Value(1)).current;
+  const to = (v: number, stiffness: number, damping: number) => Animated.spring(a, { toValue: v, stiffness, damping, mass: 0.5, useNativeDriver: true }).start();
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={on === undefined ? undefined : { selected: on }} disabled={disabled} onPress={() => { buzz(); onPress?.(); }}
-      style={({ pressed }) => [style as ViewStyle, { opacity: disabled ? 0.35 : 1, transform: [{ scale: pressed ? 0.96 : 1 }] }]}>{children}</Pressable>
+    <Tap accessibilityRole="button" accessibilityLabel={label} accessibilityState={on === undefined ? undefined : { selected: on }} disabled={disabled} onPressIn={() => to(0.94, 600, 30)} onPressOut={() => to(1, 380, 11)} onPress={() => { buzz(); onPress?.(); }}
+      style={[style as any, { opacity: disabled ? 0.35 : 1, transform: [{ scale: a }] }]}>{children}</Tap>
   );
 }
 
 /* where the page is scrolled to, so far-away characters can rest */
 const Scroll = createContext<{ y: number; h: number }>({ y: 0, h: 2000 });
-/** Part of a long page. Its characters only move while it is on screen. */
+let queue = 0;
+/** Part of a long page. It is made just after the top of the page is up, and its characters only move while it is on screen. */
 export function Block({ children, style }: VP) {
+  const [made, setMade] = useState(false); useEffect(() => { const t = setTimeout(() => { queue--; setMade(true); }, 260 + queue++ * 50); return () => clearTimeout(t); }, []);
   const { y, h } = useContext(Scroll), seen = useContext(Seen);
   const [box, setBox] = useState<[number, number]>([0, 400]);
-  return <View style={style} onLayout={(e) => setBox([e.nativeEvent.layout.y, e.nativeEvent.layout.height])}><Seen.Provider value={seen && box[0] < y + h && box[0] + box[1] > y}>{children}</Seen.Provider></View>;
+  return <View style={style} onLayout={(e) => setBox([e.nativeEvent.layout.y, e.nativeEvent.layout.height])}><Seen.Provider value={seen && box[0] < y + h + 140 && box[0] + box[1] > y - 140}>{made ? children : null}</Seen.Provider></View>;
 }
 
 export function Round({ icon, onPress, label, solid, size = 46, color }: { icon: IconName; onPress?: () => void; label: string; solid?: boolean; size?: number; color?: string }) {
@@ -72,6 +78,18 @@ export function Round({ icon, onPress, label, solid, size = 46, color }: { icon:
 }
 export const shade = (dark: boolean): ViewStyle => (dark ? { borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' } : { boxShadow: '0px 6px 18px -6px rgba(14,14,17,0.20)', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(14,14,17,0.08)' } as any);
 
+/** The page's parts come up one after the other when it opens. One native animation moves all of them. */
+function Rise({ children }: { children: ReactNode }) {
+  const a = useRef(new Animated.Value(0)).current;
+  useEffect(() => { Animated.timing(a, { toValue: 1, duration: 620, easing: Easing.linear, useNativeDriver: true }).start(); }, []);
+  const ease = [0, 0.42, 0.72, 0.9, 0.98, 1];
+  return <>{Children.map(children, (x: any, i) => {
+    if (!isValidElement(x) || x.type === Block || i > 7) return x;
+    const p = (x.props as any), st = StyleSheet.flatten(p?.style) as any, from = i * 0.075, r = ease.map((_, k) => from + k * 0.09);
+    if (st?.position === 'absolute' || st?.flex || st?.flexGrow) return x;
+    return <Animated.View style={{ alignSelf: st?.alignSelf, opacity: a.interpolate({ inputRange: [from, from + 0.2], outputRange: [0, 1], extrapolate: 'clamp' }), transform: [{ translateY: a.interpolate({ inputRange: r, outputRange: ease.map((e) => 26 * (1 - e)), extrapolate: 'clamp' }) }] }}>{x}</Animated.View>;
+  })}</>;
+}
 type ScreenP = { children: ReactNode; title?: string | ReactNode; noBack?: boolean; x?: boolean; onBack?: () => void; left?: ReactNode; right?: ReactNode; footer?: ReactNode; tab?: boolean; scroll?: boolean; gap?: number; pad?: number; bare?: boolean };
 /** A page: round back button and title on top, scrolling body, main button held at the bottom. */
 export function Screen({ children, title, noBack, x, onBack, left, right, footer, tab, scroll = true, gap = 20, pad = 24, bare }: ScreenP) {
@@ -83,8 +101,8 @@ export function Screen({ children, title, noBack, x, onBack, left, right, footer
       <KeyboardAvoidingView behavior={IOS ? 'padding' : undefined} style={{ flex: 1, backgroundColor: c.bg }}>
         {scroll ? (
           <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: top + 10, paddingHorizontal: pad, paddingBottom: bottom, gap, minHeight: '100%' }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} scrollEventThrottle={120}
-            onScroll={(e) => { const y = e.nativeEvent.contentOffset.y; if (Math.abs(y - pos.y) > 60) setPos({ y, h: e.nativeEvent.layoutMeasurement.height }); }}>
-            <Scroll.Provider value={pos}>{children}</Scroll.Provider>
+            onScroll={(e) => { const y = e.nativeEvent.contentOffset.y; if (Math.abs(y - pos.y) > 90) setPos({ y, h: e.nativeEvent.layoutMeasurement.height }); }}>
+            <Scroll.Provider value={pos}><Rise>{children}</Rise></Scroll.Provider>
           </ScrollView>
         ) : <View style={{ flex: 1, paddingTop: top + 6, paddingBottom: footer ? fh : tab ? 92 + ins.bottom : 0 }}>{children}</View>}
         {bare ? null : (
@@ -121,7 +139,7 @@ export function useLoop(ms: number, from = 0, bounce = false, ease = Easing.inOu
 /** Comes in softly: up from below, or growing into place. */
 export function Pop({ children, delay = 0, style, k, from = 'pop' }: VP & { delay?: number; k?: any; from?: 'pop' | 'up' }) {
   const a = useRef(new Animated.Value(0)).current;
-  useEffect(() => { a.setValue(0); Animated.spring(a, { toValue: 1, delay, damping: 14, stiffness: 150, mass: 0.8, useNativeDriver: true }).start(); }, [k]);
+  useEffect(() => { a.setValue(0); Animated.spring(a, { toValue: 1, delay, damping: 15, stiffness: 300, mass: 0.7, useNativeDriver: true }).start(); }, [k]);
   return <Animated.View style={[style, { opacity: a.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, 1, 1], extrapolate: 'clamp' }), transform: from === 'up' ? [{ translateY: a.interpolate({ inputRange: [0, 1], outputRange: [22, 0] }) }] : [{ scale: a.interpolate({ inputRange: [0, 1], outputRange: [0.72, 1] }) }] }]}>{children}</Animated.View>;
 }
 /** Breathes in and out. */
@@ -132,10 +150,24 @@ export function Pulse({ children, style, to = 1.1, ms = 900 }: VP & { to?: numbe
 /** Glides to a new place whenever x, y, scale or opacity change. */
 export function Glide({ x, y, s = 1, o = 1, children, style, still }: VP & { x: number; y: number; s?: number; o?: number; still?: boolean }) {
   const p = useRef(new Animated.ValueXY({ x, y })).current, q = useRef(new Animated.Value(s)).current, r = useRef(new Animated.Value(o)).current;
-  useEffect(() => { if (still) { p.setValue({ x, y }); return; } Animated.spring(p, { toValue: { x, y }, damping: 17, stiffness: 110, mass: 0.9, useNativeDriver: true }).start(); }, [x, y, still]);
-  useEffect(() => { Animated.spring(q, { toValue: s, damping: 12, stiffness: 150, useNativeDriver: true }).start(); }, [s]);
-  useEffect(() => { Animated.timing(r, { toValue: o, duration: 320, useNativeDriver: true }).start(); }, [o]);
+  useEffect(() => { if (still) { p.setValue({ x, y }); return; } Animated.spring(p, { toValue: { x, y }, damping: 17, stiffness: 210, mass: 0.8, useNativeDriver: true }).start(); }, [x, y, still]);
+  useEffect(() => { Animated.spring(q, { toValue: s, damping: 12, stiffness: 240, mass: 0.7, useNativeDriver: true }).start(); }, [s]);
+  useEffect(() => { Animated.timing(r, { toValue: o, duration: 180, useNativeDriver: true }).start(); }, [o]);
   return <Animated.View style={[{ position: 'absolute', left: 0, top: 0, opacity: r, transform: [{ translateX: p.x }, { translateY: p.y }, { scale: q }] }, style]}>{children}</Animated.View>;
+}
+
+/** Grows and shrinks without redrawing what is inside. */
+export function Grow({ to, children, style }: VP & { to: number }) {
+  const a = useRef(new Animated.Value(to)).current;
+  useEffect(() => { Animated.spring(a, { toValue: to, damping: 11, stiffness: 320, mass: 0.7, useNativeDriver: true }).start(); }, [to]);
+  return <Animated.View style={[style, { transform: [{ scale: a }] }]}>{children}</Animated.View>;
+}
+/** A number whose digits roll when they change. */
+export function Roll({ v, size }: { v: string; size: number }) { return <View accessible accessibilityLabel={v} style={{ alignSelf: 'flex-start', flexDirection: 'row', direction: 'ltr', overflow: 'hidden' }}>{v.split('').map((x, i) => <Digit key={v.length - i} x={x} size={size} />)}</View>; }
+function Digit({ x, size }: { x: string; size: number }) {
+  const a = useRef(new Animated.Value(1)).current, first = useRef(true);
+  useLayoutEffect(() => { if (first.current) { first.current = false; return; } a.setValue(0); Animated.spring(a, { toValue: 1, damping: 17, stiffness: 260, mass: 0.7, useNativeDriver: true }).start(); }, [x]);
+  return <Animated.View style={{ opacity: a.interpolate({ inputRange: [0, 0.4, 1], outputRange: [0, 1, 1], extrapolate: 'clamp' }), transform: [{ translateY: a.interpolate({ inputRange: [0, 1], outputRange: [-size * 0.5, 0] }) }] }}><T size={size} w={600} lh={useL().rtl ? 1.32 : 1.1} align="center" style={{ fontVariant: ['tabular-nums'], minWidth: /[0-9٠-٩]/.test(x) ? size * 0.57 : undefined }}>{x}</T></Animated.View>;
 }
 
 /** A soft pool of light. */
@@ -145,7 +177,7 @@ export function Glow({ color, w, h, o = 0.9 }: { color: string; w: number; h: nu
 }
 function Lights({ a, b, w, inside }: { a: string; b: string; w: number; inside?: boolean }) {
   const { dark } = useTheme();
-  const p = useLoop(dark ? 3600 : 3000, 0, true), q = useLoop(dark ? 4300 : 3400, 500, true);
+  const p = useLoop(dark ? 2300 : 2000, 0, true), q = useLoop(dark ? 2900 : 2500, 200, true);
   const lw = w * 0.62, lh = inside ? 74 : 84, top = inside ? 14 : 14, far = dark ? w * 0.44 : 18;
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { direction: 'ltr' }]}>
@@ -189,7 +221,7 @@ export function Seg({ items, value, onChange }: { items: string[]; value: number
 }
 export function Switch({ on }: { on: boolean }) {
   const { c } = useTheme(); const { rtl } = useL(); const a = useRef(new Animated.Value(on ? 1 : 0)).current;
-  useEffect(() => { Animated.spring(a, { toValue: on ? 1 : 0, damping: 14, stiffness: 220, useNativeDriver: true }).start(); }, [on]);
+  useEffect(() => { Animated.spring(a, { toValue: on ? 1 : 0, damping: 18, stiffness: 420, mass: 0.7, useNativeDriver: true }).start(); }, [on]);
   return <View style={{ width: 58, height: 34, borderRadius: 17, backgroundColor: on ? c.ink : c.dot, justifyContent: 'center' }}><Animated.View style={{ width: 26, height: 26, borderRadius: 13, marginStart: 4, backgroundColor: on ? c.bg : '#FFFFFF', transform: [{ translateX: a.interpolate({ inputRange: [0, 1], outputRange: [0, rtl ? -24 : 24] }) }] }} /></View>;
 }
 export const SwRow = ({ t, sub, on, onChange, icon }: { t: string; sub?: string; on: boolean; onChange: (v: boolean) => void; icon?: IconName }) => <Press label={t} on={on} onPress={() => onChange(!on)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 62 }}>{icon ? <Mark icon={icon} /> : null}<Fill><T2>{t}</T2>{sub ? <S>{sub}</S> : null}</Fill><Switch on={on} /></Press>;
@@ -215,7 +247,7 @@ const Tick = ({ on }: { on: boolean }) => { const { c } = useTheme(); return on 
 /** One of a set to choose from. The chosen one is bigger, with a small tick. No colour behind it. */
 export function Pick({ k, size = 92, on, label, onPress, face, mood, style, ts = 15, sub, tick = true }: { k: string; size?: number; on: boolean; label?: string; onPress: () => void; face?: boolean; mood?: Mood; style?: StyleProp<ViewStyle>; ts?: number; sub?: string; tick?: boolean }) {
   const { c } = useTheme(); const a = useRef(new Animated.Value(on ? 1 : 0.8)).current;
-  useEffect(() => { Animated.spring(a, { toValue: on ? 1 : 0.8, damping: 10, stiffness: 190, useNativeDriver: true }).start(); }, [on]);
+  useEffect(() => { Animated.spring(a, { toValue: on ? 1 : 0.8, damping: 10, stiffness: 320, mass: 0.7, useNativeDriver: true }).start(); }, [on]);
   return (
     <Press label={label ?? k} on={on} onPress={onPress} style={[{ alignItems: 'center', gap: 4 }, style]}>
       <Animated.View style={{ transformOrigin: '50% 88%', transform: [{ scale: a }] }}><Cro k={k} size={size} face={face} mood={mood} still playKey={on} />{tick ? <Tick on={on} /> : null}</Animated.View>
@@ -241,7 +273,7 @@ export { Cro, Seat };
 /** Bottom sheet for modal routes. Tap outside to close. */
 export function Sheet({ children }: { children: ReactNode }) {
   const { c } = useTheme(); const ins = useSafeAreaInsets(); const { tr } = useL(); const y = useRef(new Animated.Value(500)).current;
-  useEffect(() => { Animated.spring(y, { toValue: 0, damping: 24, stiffness: 210, useNativeDriver: true }).start(); }, []);
+  useEffect(() => { Animated.spring(y, { toValue: 0, damping: 27, stiffness: 340, mass: 0.8, useNativeDriver: true }).start(); }, []);
   return (
     <KeyboardAvoidingView behavior={IOS ? 'padding' : 'height'} style={{ flex: 1, justifyContent: 'flex-end' }}>
       <Pressable accessibilityLabel={tr('Close', 'إغلاق')} style={[StyleSheet.absoluteFill, { backgroundColor: c.dim }]} onPress={back} />

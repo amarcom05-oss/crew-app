@@ -7,7 +7,7 @@ import { B, GYMS, LEVELS, MAIN, MORE, SHORT, SPORT, SportId, WEEK } from '@/data
 import { Icon } from '@/icons';
 import { Slot, useApp, useL } from '@/store';
 import { LIGHT, useTheme } from '@/theme';
-import { back, buzz, Chip, Cro, Dot, Field, Fill, Foot, Glide, Glow, Go, go, Grid, H, Line, Logo, Num, Pick, Pop, Press, Row, S, Screen, Seat, Seg, SwRow, T, T2, TextBtn, useLoop, useStage, useType } from '@/kit';
+import { back, buzz, Chip, Cro, Dot, Field, Fill, Foot, Glide, Glow, Go, go, Grow, Grid, H, Line, Logo, Num, Pick, Pop, Press, Row, S, Screen, Seat, Seg, SwRow, T, T2, TextBtn, useLoop, useStage, useType } from '@/kit';
 import { Text } from 'react-native';
 
 const L = (a: string, b: string): B => [a, b];
@@ -31,24 +31,28 @@ export function Lines({ l, k, w, h, sc, id }: { l: [string, number?][]; k: strin
 export function Welcome() {
   const { tr, rtl, b } = useL(); const set = useApp((s) => s.set); const { height } = useWindowDimensions();
   const sc = Math.min(useStage(), Math.max(0.62, (height - 470) / 374));
-  const [i, setI] = useState(0); const [inn, setInn] = useState(false); const [drag, setDrag] = useState<[number, number] | null>(null);
+  const [i, setI] = useState(0); const [inn, setInn] = useState(false); const [drag, setDrag] = useState(false);
   const q = GAMES[i], t = useRef<any>(null), st = useRef({ i, inn, sc }); st.current = { i, inn, sc };
-  const next = () => { setInn(false); setDrag(null); setI((v) => (v + 1) % GAMES.length); };
+  const next = () => { setInn(false); setI((v) => (v + 1) % GAMES.length); };
   const wait = (ms: number) => { clearTimeout(t.current); t.current = setTimeout(() => (st.current.inn ? next() : (setInn(true), undefined)), ms); };
-  useEffect(() => { wait(inn ? 2500 : 3900); return () => clearTimeout(t.current); }, [i, inn]);
-  const me: [number, number] = drag ?? (inn ? q.s : [q.s[0] + q.o[0], q.s[1] + q.o[1]]);
+  useEffect(() => { wait(inn ? 1900 : 2700); return () => clearTimeout(t.current); }, [i, inn]);
+  const at = (g: Game, k: boolean): [number, number] => (k ? g.s : [g.s[0] + g.o[0], g.s[1] + g.o[1]]);
+  const F = 84 * sc, px = (p: [number, number]) => ({ x: p[0] * sc - F / 2, y: p[1] * sc - F * 0.55 });
+  const pos = useRef(new Animated.ValueXY(px(at(q, inn)))).current, held = useRef(false);
+  const home = (k: boolean) => { const g = GAMES[st.current.i], z = st.current.sc, p = at(g, k), f = 84 * z; Animated.spring(pos, { toValue: { x: p[0] * z - f / 2, y: p[1] * z - f * 0.55 }, damping: 13, stiffness: 190, mass: 0.8, useNativeDriver: true }).start(); };
+  useEffect(() => { if (!held.current) home(inn); }, [i, inn, sc]);
   const join = () => { buzz(); if (st.current.inn) next(); else setInn(true); };
   const from = useRef<[number, number]>([0, 0]);
   const pan = useMemo(() => PanResponder.create({
     onStartShouldSetPanResponder: () => true, onMoveShouldSetPanResponder: () => true,
     onPanResponderGrant: () => { clearTimeout(t.current); const g = GAMES[st.current.i]; from.current = st.current.inn ? g.s : [g.s[0] + g.o[0], g.s[1] + g.o[1]]; },
-    onPanResponderMove: (_, g) => { if (st.current.inn || Math.hypot(g.dx, g.dy) < 5) return; setDrag([Math.max(36, Math.min(306, from.current[0] + g.dx / st.current.sc)), Math.max(30, Math.min(350, from.current[1] + g.dy / st.current.sc))]); },
+    onPanResponderMove: (_, g) => { if (st.current.inn || Math.hypot(g.dx, g.dy) < 5) return; if (!held.current) { held.current = true; setDrag(true); } const z = st.current.sc, f = 84 * z; pos.setValue({ x: Math.max(36, Math.min(306, from.current[0] + g.dx / z)) * z - f / 2, y: Math.max(30, Math.min(350, from.current[1] + g.dy / z)) * z - f * 0.55 }); },
     onPanResponderRelease: (_, g) => {
-      const s = GAMES[st.current.i].s, x = from.current[0] + g.dx / st.current.sc, y = from.current[1] + g.dy / st.current.sc; setDrag(null);
-      if (Math.hypot(g.dx, g.dy) < 6 || Math.hypot(x - s[0], y - s[1]) < 74) join(); else wait(3000);
+      const s = GAMES[st.current.i].s, x = from.current[0] + g.dx / st.current.sc, y = from.current[1] + g.dy / st.current.sc; held.current = false; setDrag(false);
+      if (Math.hypot(g.dx, g.dy) < 6 || Math.hypot(x - s[0], y - s[1]) < 74) join(); else { home(false); wait(2500); };
     },
   }), []);
-  const F = 84 * sc, slots = [0, 1, 2, 3];
+  const slots = [0, 1, 2, 3];
   return (
     <Screen bare scroll={false} footer={<Foot sub={tr('I already have an account', 'عندي حساب من قبل')} onSub={() => go('/phone')}><Go k={q.k} label={tr('Find my crew', 'دوّر شلّتي')} onPress={() => go('/pains')} /></Foot>}>
       <Row between style={{ paddingHorizontal: 24, paddingTop: 10, minHeight: 64 }}><Logo w={88} /><View style={{ width: 176 }}><Seg items={['English', 'العربية']} value={rtl ? 1 : 0} onChange={(v) => set({ lang: v ? 'ar' : 'en' })} /></View></Row>
@@ -56,7 +60,7 @@ export function Welcome() {
         <Lines l={q.l} k={q.k} w={342} h={374} sc={sc} id={i} />
         <Glide x={q.s[0] * sc - F / 2} y={q.s[1] * sc - F / 2} o={inn ? 0 : 1} style={{ width: F, height: F }}><Beat><Seat size={F} strong /></Beat></Glide>
         {slots.map((j) => { const p = q.p[j] ?? (['gym', q.s[0], q.s[1]] as const); return <Glide key={j} x={p[1] * sc - F / 2} y={p[2] * sc - F * 0.55} o={q.p[j] ? 1 : 0} s={q.p[j] ? 1 : 0.3}><Cro k={p[0]} size={F} face mood={inn ? 'happy' : 'auto'} still /></Glide>; })}
-        <Glide x={me[0] * sc - F / 2} y={me[1] * sc - F * 0.55} s={drag ? 1.1 : 1} still={!!drag}><View {...pan.panHandlers} accessible accessibilityLabel={tr('You', 'أنت')}><Cro k="padel" size={F} face mood={inn ? 'happy' : 'listening'} still /></View></Glide>
+        <Animated.View style={{ position: 'absolute', left: 0, top: 0, transform: [{ translateX: pos.x }, { translateY: pos.y }] }}><Grow to={drag ? 1.12 : 1}><View {...pan.panHandlers} accessible accessibilityLabel={tr('You', 'أنت')}><Cro k="padel" size={F} face mood={inn ? 'happy' : 'listening'} still /></View></Grow></Animated.View>
       </Pressable>
       <View style={{ paddingHorizontal: 24, marginTop: 18, minHeight: 104 }}><Pop k={`${i}${inn}`} from="up"><H size={35}>{inn ? tr('And now you’re in', 'والحين أنت معهم') : b(q.h)}</H><T sub size={17} style={{ marginTop: 4 }}>{inn ? tr('One tap, and everyone knows you’re coming.', 'ضغطة وحدة، والكل عرف إنك جاي.') : b(q.t)}</T></Pop></View>
     </Screen>
@@ -96,16 +100,16 @@ function Ring({ k, i, r, w, on }: { k: SportId; i: number; r: number; w: number;
 const Spin = { v: null as Animated.Value | null };
 function Back({ children }: any) { return <Animated.View style={{ transform: [{ rotate: Spin.v ? Spin.v.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '-360deg'] }) : '0deg' }] }}>{children}</Animated.View>; }
 export function Radar({ size, children }: any) {
-  const { c } = useTheme(); const a = [useLoop(3600), useLoop(3600, 1200), useLoop(3600, 2400)];
+  const { c } = useTheme(); const a = [useLoop(2700), useLoop(2700, 900), useLoop(2700, 1800)];
   return <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, width: size, height: size }}>{a.map((v, i) => <Animated.View key={i} style={{ position: 'absolute', width: size, height: size, borderRadius: size / 2, borderWidth: 2.5, borderColor: c.dot, opacity: v.interpolate({ inputRange: [0, 0.02, 1], outputRange: [0, 0.75, 0] }), transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.36, 1.1] }) }] }} />)}{children}</View>;
 }
 export function Finding() {
-  const { tr, n } = useL(); const sc = useStage(340); const spin = useLoop(30000); Spin.v = spin;
-  const [step, setStep] = useState(0); const found = step > 9; const p = useLoop(2300, 0, true), q = useLoop(3100, 400, true);
-  useEffect(() => { if (step > 9) return; const t = setTimeout(() => setStep((s) => s + 1), step < 9 ? 560 : 500); return () => clearTimeout(t); }, [step]);
+  const { tr, n } = useL(); const sc = useStage(340); const spin = useLoop(16000); Spin.v = spin;
+  const [step, setStep] = useState(0); const found = step > 9; const p = useLoop(1500, 0, true), q = useLoop(2000, 200, true);
+  useEffect(() => { if (step > 9) return; const t = setTimeout(() => setStep((s) => s + 1), step < 9 ? 310 : 350); return () => clearTimeout(t); }, [step]);
   const facts = [tr('1,284 players in Riyadh', '١٢٨٤ لاعب في الرياض'), tr('Everyone ID-verified', 'كلهم موثّقين'), tr('Your sports, your level', 'رياضاتك وبمستواك'), tr('Free on your evenings', 'فاضيين بالمسا مثلك')];
   return (
-    <Screen bare footer={found ? <Foot sub={tr('Look again', 'دوّر مرة ثانية')} onSub={() => setStep(0)}><Go label={tr('Meet them', 'شوفهم')} onPress={() => router.replace('/reveal' as any)} /></Foot> : <S align="center">{tr('Takes about 5 seconds', 'ياخذ ٥ ثواني تقريبًا')}</S>}>
+    <Screen bare footer={found ? <Foot sub={tr('Look again', 'دوّر مرة ثانية')} onSub={() => setStep(0)}><Go label={tr('Meet them', 'شوفهم')} onPress={() => router.replace('/reveal' as any)} /></Foot> : <S align="center">{tr('Takes a few seconds', 'ياخذ كم ثانية')}</S>}>
       <View style={{ width: 340 * sc, height: 340 * sc, alignSelf: 'center', marginTop: 46, direction: 'ltr' }}><View style={{ width: 340, height: 340, transformOrigin: 'top left', transform: [{ scale: sc }] }}>
         <Radar size={340} />
         <Animated.View style={{ position: 'absolute', left: 20, top: 20, transform: [{ scale: p.interpolate({ inputRange: [0, 1], outputRange: [0.86, 1.05] }) }] }}><Glow color="#A47BFF" w={300} h={300} o={0.75} /></Animated.View>
@@ -126,9 +130,9 @@ export function Reveal() {
     ['/club', { id: 'c1' }, 'running', false, tr('Club, Thursday 5:45 am', 'نادي، الخميس ٥:٤٥ ص'), tr('Wadi Runners, an easy 5 km', 'عدّائين الوادي، ٥ كم خفيف'), tr('38 members near you', '٣٨ عضو قريبين منك')],
     ['/buddy', { id: 'reem' }, 'gym', true, tr('Same gym, shows up 98%', 'نفس النادي، تلتزم ٩٨٪'), tr('Reem trains legs on Tuesday', 'ريم تتمرّن رجل الثلاثاء'), tr('8:00 pm, Fitness Time', '٨:٠٠ م، فتنس تايم')]];
   return <Screen onBack={() => router.replace('/vibe' as any)} footer={<Go label={tr('Join them', 'انضم لهم')} side={tr('30 seconds', '٣٠ ثانية')} onPress={() => go('/phone')} />}>
-    <Row gap={0} style={{ justifyContent: 'center', direction: 'ltr' }}>{(['tennis', 'basketball', 'cycling', 'gym', 'football', 'running'] as SportId[]).map((k, i) => <Pop key={k} delay={i * 110}><Cro k={k} face mood="happy" size={56} still /></Pop>)}</Row>
+    <Row gap={0} style={{ justifyContent: 'center', direction: 'ltr' }}>{(['tennis', 'basketball', 'cycling', 'gym', 'football', 'running'] as SportId[]).map((k, i) => <Pop key={k} delay={i * 55}><Cro k={k} face mood="happy" size={56} still /></Pop>)}</Row>
     <H size={31}>{tr('23 people match you. They’ve been waiting.', '٢٣ شخص يناسبونك، وكانوا ينتظرونك.')}</H>
-    {Q.map(([to, p, k, f, a, t, d], i) => <Pop key={i} from="up" delay={420 + i * 180}><Row gap={14} style={{ minHeight: 122 }}><Cro k={k} face={f} size={108} style={{ marginStart: -10 }} /><Fill><S>{a}</S><T2 size={20}>{t}</T2><S>{d}</S></Fill></Row></Pop>)}
+    {Q.map(([to, p, k, f, a, t, d], i) => <Pop key={i} from="up" delay={220 + i * 80}><Row gap={14} style={{ minHeight: 122 }}><Cro k={k} face={f} size={108} style={{ marginStart: -10 }} /><Fill><S>{a}</S><T2 size={20}>{t}</T2><S>{d}</S></Fill></Row></Pop>)}
   </Screen>;
 }
 

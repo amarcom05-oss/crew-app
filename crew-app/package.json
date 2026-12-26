@@ -22,6 +22,7 @@
     "@expo/metro-runtime": "~58.0.17",
     "@react-native-async-storage/async-storage": "2.2.0",
     "expo": "~58.1.1",
+    "expo-build-properties": "~58.0.12",
     "expo-camera": "~58.0.0",
     "expo-constants": "~58.0.16",
     "expo-font": "~58.0.12",
@@ -32,6 +33,7 @@
     "expo-router": "~58.0.34",
     "expo-splash-screen": "~58.0.15",
     "expo-status-bar": "~58.0.5",
+    "lottie-react-native": "~7.5.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.1",
@@ -44,6 +46,7 @@
   },
   "devDependencies": {
     "@types/react": "*",
+    "lottie-web": "^5.13.0",
     "typescript": "~6.0.3"
   },
   "description": "cro · كرو — sports and gym buddy app for Saudi Arabia (v17 design)"

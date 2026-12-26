@@ -45,7 +45,7 @@ npx eas-cli submit --platform ios --latest                  # send to TestFlight
 ```
 app/            one file per screen (expo-router)
 src/kit.tsx     design system: T, Screen, Go, Chip, Seg, Sheet, Who, Pick…
-src/cro.tsx     the living characters (shapes in croShapes.js)
+src/cro.tsx     the living characters; their moves are native vector animations written in croMotion.js
 src/s/          the screens, one file per area
 src/theme.ts    light/dark colours, lime glow
 src/store.ts    app state saved on the phone (zustand + AsyncStorage) and useL() for EN/AR text

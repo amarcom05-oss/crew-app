@@ -75,7 +75,7 @@ export default function RootLayout() {
       <StatusBar style={dark ? 'light' : 'dark'} />
       {/* `direction` mirrors every row in Arabic instantly, without restarting the app. */}
       <View {...(Platform.OS === 'web' ? ({ lang } as object) : null)} style={{ flex: 1, direction: rtl ? 'rtl' : 'ltr', backgroundColor: c.bg }}>
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg }, animation: rtl ? 'slide_from_left' : 'slide_from_right' }}>
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg }, animation: rtl ? 'ios_from_left' : 'ios_from_right' }}>
           <Stack.Screen name="index" options={{ animation: 'none' }} />
           <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
           <Stack.Screen name="story" options={{ animation: 'fade', contentStyle: { backgroundColor: c.bg } }} />

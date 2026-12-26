@@ -1,22 +1,23 @@
-import { useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
+import { Seen } from '@/cro';
 import { Animated, Share, View } from 'react-native';
-import Svg, { ClipPath, Defs, G, Path, Rect } from 'react-native-svg';
+import Svg, { Path, Rect } from 'react-native-svg';
 import { router } from 'expo-router';
 import { B, CLUBS, MAIN, NAME, openById, PEOPLE, person, PRODUCTS, FLAVOURS, SHORT, SPORT, SportId, WEEK, until, dayAt } from '@/data';
 import { Icon } from '@/icons';
 import { useApp, useL } from '@/store';
 import { LIGHT, useTheme } from '@/theme';
-import { Block, Chip, Cro, Dot, Fact, Field, Fill, Foot, Glide, Go, go, Grid, H, Line, LineIcon, Logo, Next, Num, Pop, Press, Pulse, Radio, Round, Row, S, Screen, Seat, Seg, Sheet, Stepper, Strip, SwRow, T, T2, TextBtn, Tub, useLoop, useStage, Who, back } from '@/kit';
+import { Block, Chip, Cro, Dot, Fact, Field, Fill, Foot, Glide, Go, go, Grid, H, Line, LineIcon, Logo, Next, Num, Pop, Press, Pulse, Radio, Roll, Grow, Round, Row, S, Screen, Seat, Seg, Sheet, Stepper, Strip, SwRow, T, T2, TextBtn, Tub, useLoop, useStage, Who, back } from '@/kit';
 import { SportStrip } from './play';
 
 const L = (a: string, b: string): B => [a, b];
 /** Seconds to tonight's 7:30, or tomorrow's once it has started. */
 function useClock() {
   const left = () => { const now = new Date(), at = new Date(now); at.setHours(19, 30, 0, 0); if (at <= now) at.setDate(at.getDate() + 1); return Math.floor((at.getTime() - now.getTime()) / 1000); };
-  const [s, set] = useState(left); useEffect(() => { const i = setInterval(() => set(left()), 1000); return () => clearInterval(i); }, []);
+  const seen = useContext(Seen); const [s, set] = useState(left); useEffect(() => { if (!seen) return; set(left()); const i = setInterval(() => set(left()), 1000); return () => clearInterval(i); }, [seen]);
   const z = (v: number) => String(v).padStart(2, '0'); return `${Math.floor(s / 3600)}:${z(Math.floor(s / 60) % 60)}:${z(s % 60)}`;
 }
-const Clock = () => { const { n } = useL(); return <Num size={66} ltr={false}>{n(useClock())}</Num>; };
+const Clock = () => { const { n } = useL(); return <Roll size={66} v={n(useClock())} />; };
 const PICKS: Record<string, [B, B, string]> = {
   padel: [L('at Al Malqa, 7:30, and one player is missing.', 'في الملقا، ٧:٣٠، وناقصهم واحد.'), L('90 SAR', '٩٠ ريال'), 'padel-0'], football: [L('at Al Malqa Arena, 9:00 tomorrow. Faisal needs a keeper.', 'في الملقا أرينا، ٩:٠٠ بكرة. فيصل يبي حارس.'), L('25 SAR', '٢٥ ريال'), 'football-0'], gym: [L('at Fitness Time, 8:00. It’s leg day for Reem.', 'في فتنس تايم، ٨:٠٠. اليوم رجل مع ريم.'), L('Free', 'مجاني'), 'gym-0'], running: [L('in Wadi Hanifa, 5:45 am, 5 km with Noura.', 'في وادي حنيفة، ٥:٤٥ ص، ٥ كم مع نورة.'), L('Free', 'مجاني'), 'running-0'],
   tennis: [L('with Saud, 5:00, just the two of you.', 'مع سعود، ٥:٠٠، أنت وهو بس.'), L('60 SAR', '٦٠ ريال'), 'tennis-0'], basketball: [L('at the Sports City, 8:30, three against three.', 'في المدينة الرياضية، ٨:٣٠، ثلاثة ضد ثلاثة.'), L('15 SAR', '١٥ ريال'), 'basketball-0'], cycling: [L('round King Salman Park, 22 km at an easy pace.', 'حول حديقة الملك سلمان، ٢٢ كم على هونك.'), L('Free', 'مجاني'), 'cycling-0'], swim: [L('at Al Nakheel pool, 8:00, with room for two.', 'في مسبح النخيل، ٨:٠٠، وفيه مكان لاثنين.'), L('35 SAR', '٣٥ ريال'), 'swim-0'],
@@ -27,9 +28,6 @@ const SUGG: [SportId, B, B, B, string][] = [['tennis', L('You’re free on Monda
 export function Home() {
   const { tr, b, n, rtl } = useL(); const { c } = useTheme(); const { name, joined, streak, hosted, toggle, splitClaimed } = useApp(); const me = name || tr('friend', 'يا بطل'); const hour = new Date().getHours(); const hi = hour < 12 ? tr('Morning', 'صباح الخير') : tr('Evening', 'مساء الخير');
   const [k, setK] = useState<SportId>('padel'), [g, setG] = useState(0), tonight = joined.includes('padel-0'), other = joined.filter((x) => x !== 'padel-0'), sg = SUGG[g];
-  const [score, setScore] = useState<[number, number, number]>([4, 3, -1]), [cheer, setCheer] = useState(false);
-  useEffect(() => { const i = setInterval(() => setScore(([x, y]) => (x >= 6 || y >= 6 ? [4, 3, -1] : Math.random() < 0.55 ? [x + 1, y, 0] : [x, y + 1, 1])), 7000); return () => clearInterval(i); }, []);
-  useEffect(() => { if (!cheer) return; const t = setTimeout(() => setCheer(false), 2600); return () => clearTimeout(t); }, [cheer]);
   const today = new Date().getDay(), wk: (SportId | '')[] = ['padel', 'gym', 'padel', 'gym', 'running', 'padel', 'football'], played = today + (tonight ? 1 : 0);
   return (
     <Screen tab bare gap={58}>
@@ -43,14 +41,13 @@ export function Home() {
         </> : <>
           <View><H size={34}>{tr('Nothing tonight yet', 'الليلة ما عندك شي')}</H><T sub>{tr('Tap what you feel like.', 'اضغط على اللي ودّك فيه.')}</T></View>
           <View style={{ alignItems: 'center' }}><Cro k={k} size={186} playKey={k} /></View>
-          <Row between gap={0} style={{ marginHorizontal: -8, alignItems: 'flex-end' }}>{MAIN.map((x) => <Press key={x} label={b(SPORT[x])} on={x === k} onPress={() => setK(x)} style={{ paddingVertical: 4 }}><Cro k={x} size={x === k ? 48 : 36} still /></Press>)}</Row>
+          <Row between gap={0} style={{ marginHorizontal: -8, alignItems: 'flex-end' }}>{MAIN.map((x) => <Press key={x} label={b(SPORT[x])} on={x === k} onPress={() => setK(x)} style={{ paddingVertical: 4 }}><Grow to={x === k ? 1.3 : 1} style={{ transformOrigin: '50% 88%' } as any}><Cro k={x} size={37} still /></Grow></Press>)}</Row>
           <T size={rtl ? 23 : 25} w={600} style={{ minHeight: 72 }}>{b(SPORT[k])} <T size={rtl ? 23 : 25} sub>{b(PICKS[k][0])}</T></T>
           <View><Go k={k} label={tr('Take a spot', 'خذ مكانك')} side={b(PICKS[k][1])} onPress={() => go('/session', { id: PICKS[k][2] })} /><TextBtn label={tr('See all sports', 'كل الرياضات')} onPress={() => go('/sports')} style={{ marginTop: 10, marginBottom: -20 }} /></View>
         </>}
       </View>
       <Block style={{ marginVertical: -16 }}><Who k="gym" face size={84} t={tr('Reem is at the gym now', 'ريم في النادي الحين')} sub={splitClaimed ? tr('Your tub share is booked', 'حصتك من العلبة محجوزة') : tr('1 tub share left', 'باقي حصة وحدة من العلبة')} right={<Next />} onPress={() => go('/split')} /></Block>
-      <Block><Row between><Fill><T2 size={26}>{tr('Noura is playing now', 'نورة تلعب الحين')}</T2></Fill><TextBtn label={cheer ? tr('She heard you', 'سمعتك') : tr('Cheer', 'شجّعها')} onPress={() => setCheer(true)} /></Row>
-        <Row between gap={0} style={{ direction: 'ltr', marginTop: 8, marginHorizontal: -6 }}><Cro k="running" face mood={cheer || score[2] === 0 ? 'happy' : 'auto'} size={102} /><Pop k={score[0]}><Num size={70} align="center">{n(score[0])}</Num></Pop><Pop k={score[1]}><Num size={70} align="center">{n(score[1])}</Num></Pop><Cro k="football" face mood={score[2] === 1 ? 'happy' : 'auto'} size={102} /></Row><S style={{ marginTop: 4 }}>{tr('Tennis against Faisal at Hittin, second set', 'تنس ضد فيصل في حطين، المجموعة الثانية')}</S></Block>
+      <Block><Live /></Block>
       <Block style={{ minHeight: 214 }}><Cro k={sg[0]} playKey={g} size={166} style={{ position: 'absolute', end: -44, top: 4 }} /><View style={{ maxWidth: 210, gap: 4 }}><T sub>{b(sg[1])}</T><H size={31}>{b(sg[2])}</H><T>{b(sg[3])}</T></View><Row gap={16} style={{ marginTop: 16 }}><Chip on label={joined.includes(sg[4]) ? tr('You’re in', 'أنت معهم') : tr('I’m in', 'أنا جاي')} onPress={() => (joined.includes(sg[4]) ? toggle('joined', sg[4]) : go('/session', { id: sg[4] }))} style={{ paddingHorizontal: 22 }} /><TextBtn sub label={tr('Something else', 'غيره')} onPress={() => setG((g + 1) % SUGG.length)} /></Row></Block>
       <Block><Ad /></Block>
       <Block><Row between><T2 size={26}>{tr('Coming up', 'اللي جاي')}</T2>{other.length + hosted.length ? <TextBtn label={tr('All of them', 'الكل')} onPress={() => go('/mysessions')} /> : null}</Row>
@@ -64,17 +61,27 @@ export function Home() {
     </Screen>
   );
 }
+/** Noura's match. Only this part redraws when the score moves. */
+function Live() {
+  const { tr, n } = useL(); const seen = useContext(Seen); const [score, setScore] = useState<[number, number, number]>([4, 3, -1]), [cheer, setCheer] = useState(false);
+  useEffect(() => { if (!seen) return; const i = setInterval(() => setScore(([x, y]) => (x >= 6 || y >= 6 ? [4, 3, -1] : Math.random() < 0.55 ? [x + 1, y, 0] : [x, y + 1, 1])), 5000); return () => clearInterval(i); }, [seen]);
+  useEffect(() => { if (!cheer) return; const t = setTimeout(() => setCheer(false), 2600); return () => clearTimeout(t); }, [cheer]);
+  return <><Row between><Fill><T2 size={26}>{tr('Noura is playing now', 'نورة تلعب الحين')}</T2></Fill><TextBtn label={cheer ? tr('She heard you', 'سمعتك') : tr('Cheer', 'شجّعها')} onPress={() => setCheer(true)} /></Row>
+        <Row between gap={0} style={{ direction: 'ltr', marginTop: 8, marginHorizontal: -6 }}><Cro k="running" face mood={cheer || score[2] === 0 ? 'happy' : 'auto'} size={102} /><Pop k={score[0]}><Num size={70} align="center">{n(score[0])}</Num></Pop><Pop k={score[1]}><Num size={70} align="center">{n(score[1])}</Num></Pop><Cro k="football" face mood={score[2] === 1 ? 'happy' : 'auto'} size={102} /></Row><S style={{ marginTop: 4 }}>{tr('Tennis against Faisal at Hittin, second set', 'تنس ضد فيصل في حطين، المجموعة الثانية')}</S></>;
+}
 /** The ad space. "Rawa water" is a made-up sample advertiser. */
 function Ad() {
   const { tr } = useL(); const { dark } = useTheme(); const [on, setOn] = useState(true), [got, setGot] = useState(false); const bg = dark ? '#1B2430' : '#DDF0FF', ink = dark ? '#FFFFFF' : '#0E0E11', sub = dark ? '#AEBBCB' : '#46586A';
   if (!on) return <Row between><S>{tr('Hidden. You’ll see fewer like it.', 'أخفيناه، وبتشوف أقل منه.')}</S><TextBtn size={15} label={tr('Undo', 'تراجع')} onPress={() => setOn(true)} /></Row>;
-  return <View style={{ marginHorizontal: -14, borderRadius: 40, backgroundColor: bg, padding: 22, minHeight: 256, overflow: 'hidden' }}><View style={{ position: 'absolute', end: 12, bottom: -10 }}><Bottle full={got} line={dark ? '#F2F2F4' : '#0E0E11'} glass={dark ? '#263445' : '#F4FAFF'} /></View><Row between style={{ marginTop: -8 }}><T size={15} color={sub}>{tr('Ad, by Rawa water', 'إعلان من مياه روا')}</T><Press label={tr('Hide', 'أخفِه')} onPress={() => setOn(false)} style={{ minHeight: 46, justifyContent: 'center' }}><T size={15} color={sub}>{tr('Hide', 'أخفِه')}</T></Press></Row><View style={{ maxWidth: 196, gap: 6, marginTop: 6 }}><T2 size={29} color={ink}>{got ? tr('Show 2408', 'ورّهم ٢٤٠٨') : tr('Cold water at court 3', 'موية باردة عند ملعب ٣')}</T2><T color={sub}>{got ? tr('At the Al Malqa desk, before midnight.', 'عند استقبال الملقا، قبل ١٢.') : tr('First bottle is on us tonight.', 'أول قارورة علينا الليلة.')}</T></View><Press label={tr('Get my bottle', 'أبي قارورتي')} onPress={() => setGot(!got)} style={{ alignSelf: 'flex-start', marginTop: 16, minHeight: 46, paddingHorizontal: 22, borderRadius: 23, backgroundColor: ink, justifyContent: 'center' }}><T2 size={16} color={bg}>{got ? tr('Got it', 'تمام') : tr('Get my bottle', 'أبي قارورتي')}</T2></Press></View>;
+  return <View style={{ marginHorizontal: -14, borderRadius: 40, backgroundColor: bg, padding: 22, minHeight: 256, overflow: 'hidden' }}><View style={{ position: 'absolute', end: 12, bottom: -40 }}><Bottle full={got} line={dark ? '#F2F2F4' : '#0E0E11'} glass={dark ? '#263445' : '#F4FAFF'} card={bg} /></View><Row between style={{ marginTop: -8 }}><T size={15} color={sub}>{tr('Ad, by Rawa water', 'إعلان من مياه روا')}</T><Press label={tr('Hide', 'أخفِه')} onPress={() => setOn(false)} style={{ minHeight: 46, justifyContent: 'center' }}><T size={15} color={sub}>{tr('Hide', 'أخفِه')}</T></Press></Row><View style={{ maxWidth: 196, gap: 6, marginTop: 6 }}><T2 size={29} color={ink}>{got ? tr('Show 2408', 'ورّهم ٢٤٠٨') : tr('Cold water at court 3', 'موية باردة عند ملعب ٣')}</T2><T color={sub}>{got ? tr('At the Al Malqa desk, before midnight.', 'عند استقبال الملقا، قبل ١٢.') : tr('First bottle is on us tonight.', 'أول قارورة علينا الليلة.')}</T></View><Press label={tr('Get my bottle', 'أبي قارورتي')} onPress={() => setGot(!got)} style={{ alignSelf: 'flex-start', marginTop: 16, minHeight: 46, paddingHorizontal: 22, borderRadius: 23, backgroundColor: ink, justifyContent: 'center' }}><T2 size={16} color={bg}>{got ? tr('Got it', 'تمام') : tr('Get my bottle', 'أبي قارورتي')}</T2></Press></View>;
 }
-function Bottle({ full, line, glass }: { full: boolean; line: string; glass: string }) {
-  const sway = useLoop(2500, 0, true), D = 'M42 40h36v18c0 10 20 16 20 40v104a18 18 0 0 1-18 18H40a18 18 0 0 1-18-18V98c0-24 20-30 20-40z'; const [x, setX] = useState(0); const lvl = useRef(112), aim = full ? 62 : 112;
-  useEffect(() => { const i = setInterval(() => { lvl.current += (aim - lvl.current) * 0.14; setX((v) => (v + 3) % 80); }, 60); return () => clearInterval(i); }, [aim]);
-  const y = lvl.current, w = (o: number, a: number) => `M${-90 + ((x * o) % 80)} ${y}q20 ${-a} 40 0t40 0 40 0 40 0 40 0 40 0v${230 - y}H${-90 + ((x * o) % 80)}z`;
-  return <Animated.View style={{ transformOrigin: '50% 96%', transform: [{ rotate: sway.interpolate({ inputRange: [0, 1], outputRange: ['-6deg', '5deg'] }) }] }}><Svg width={136} height={261} viewBox="0 0 120 230"><Defs><ClipPath id="rwb"><Path d={D} /></ClipPath></Defs><G clipPath="url(#rwb)"><Rect x={10} y={30} width={100} height={200} fill={glass} /><Path d={w(1, 9)} fill="#45B6FF" /><Path d={w(2, 7)} fill="#3D6BFF" fillOpacity={0.45} /></G><Path d={D} fill="none" stroke={line} strokeWidth={5} strokeLinejoin="round" /><Rect x={38} y={14} width={44} height={22} rx={8} fill={line} /></Svg></Animated.View>;
+function Bottle({ full, line, glass, card }: { full: boolean; line: string; glass: string; card: string }) {
+  const sway = useLoop(1700, 0, true), run = useLoop(2100), run2 = useLoop(1500), D = 'M42 40h36v18c0 10 20 16 20 40v104a18 18 0 0 1-18 18H40a18 18 0 0 1-18-18V98c0-24 20-30 20-40z'; const lvl = useRef(new Animated.Value(full ? 62 : 112)).current, z = 136 / 120;
+  useEffect(() => { Animated.spring(lvl, { toValue: full ? 62 : 112, damping: 9, stiffness: 60, useNativeDriver: true }).start(); }, [full]);
+  const water = (a: Animated.Value, amp: number, color: string, o: number, back: boolean) => <Animated.View style={{ position: 'absolute', left: -80 * z, top: 0, transform: [{ translateX: a.interpolate({ inputRange: [0, 1], outputRange: back ? [80 * z, 0] : [0, 80 * z] }) }] }}><Svg width={280 * z} height={200 * z} viewBox="0 0 280 200"><Path d={`M0 ${amp}q20 ${-amp} 40 0t40 0 40 0 40 0 40 0 40 0 40 0v200H0z`} fill={color} fillOpacity={o} /></Svg></Animated.View>;
+  return <Animated.View style={{ width: 136, height: 261, direction: 'ltr', transformOrigin: '50% 96%', transform: [{ rotate: sway.interpolate({ inputRange: [0, 1], outputRange: ['-6deg', '5deg'] }) }] }}>
+    <View style={{ position: 'absolute', left: 21 * z, top: 39 * z, width: 78 * z, height: 181 * z, overflow: 'hidden', backgroundColor: glass }}><Animated.View style={{ position: 'absolute', left: -21 * z, top: -39 * z, transform: [{ translateY: Animated.multiply(lvl, z) as any }] }}>{water(run, 9, '#45B6FF', 1, false)}{water(run2, 7, '#3D6BFF', 0.45, true)}</Animated.View></View>
+    <Svg width={136} height={261} viewBox="0 0 120 230" style={{ position: 'absolute' }}><Path fillRule="evenodd" d={`M18 36H102V224H18z${D}`} fill={card} /><Path d={D} fill="none" stroke={line} strokeWidth={5} strokeLinejoin="round" /><Rect x={38} y={14} width={44} height={22} rx={8} fill={line} /></Svg></Animated.View>;
 }
 /** The club's shared distance: the runner moves along the road. */
 function Run() {
@@ -89,7 +96,7 @@ function Run() {
 export function Action() {
   const { tr } = useL(); const to = (p: string) => { router.back(); setTimeout(() => go(p), 80); };
   const Q: [string, SportId, boolean, string, string][] = [['/sports', 'padel', false, tr('Find a game', 'دوّر لعبة'), tr('Join an open session near you', 'انضم لجلسة قريبة منك')], ['/create', 'football', false, tr('New session', 'جلسة جديدة'), tr('Book it, invite your crew', 'احجز وادعُ شلّتك')], ['/newsplit', 'gym', false, tr('Split a tub', 'قسّم علبة'), tr('Share supplements with your gym', 'تقاسم المكمّلات مع ناس ناديك')], ['/newpost', 'cycling', true, tr('New post', 'منشور جديد'), tr('Share a win or a story', 'شارك فوزك أو قصة')]];
-  return <Sheet><H size={26}>{tr('What do you want to do?', 'وش تبي تسوي؟')}</H>{Q.map(([p, k, f, t, s], i) => <Pop key={p} from="up" delay={60 + i * 70}><Who k={k} face={f} mood={f ? 'happy' : 'auto'} size={88} h={98} ts={20} t={t} sub={s} right={<Next />} onPress={() => to(p)} /></Pop>)}<Row style={{ marginTop: 10 }}><Chip icon="scan" size={15} label={tr('Scan a code', 'امسح كود')} onPress={() => to('/qr?scan=1')} style={{ flex: 1, paddingHorizontal: 8 }} /><Chip icon="ppl" size={15} label={tr('Start a club', 'أنشئ نادي')} onPress={() => to('/newclub')} style={{ flex: 1, paddingHorizontal: 8 }} /></Row></Sheet>;
+  return <Sheet><H size={26}>{tr('What do you want to do?', 'وش تبي تسوي؟')}</H>{Q.map(([p, k, f, t, s], i) => <Pop key={p} from="up" delay={40 + i * 45}><Who k={k} face={f} mood={f ? 'happy' : 'auto'} size={88} h={98} ts={20} t={t} sub={s} right={<Next />} onPress={() => to(p)} /></Pop>)}<Row style={{ marginTop: 10 }}><Chip icon="scan" size={15} label={tr('Scan a code', 'امسح كود')} onPress={() => to('/qr?scan=1')} style={{ flex: 1, paddingHorizontal: 8 }} /><Chip icon="ppl" size={15} label={tr('Start a club', 'أنشئ نادي')} onPress={() => to('/newclub')} style={{ flex: 1, paddingHorizontal: 8 }} /></Row></Sheet>;
 }
 
 /* ================= Streak, notifications, crew ================= */

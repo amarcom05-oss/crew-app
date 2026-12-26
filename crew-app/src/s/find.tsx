@@ -14,7 +14,7 @@ import { Corners, Radar } from './start';
 /* ================= Find: the ring ================= */
 const KM: [SportId, string][] = [['padel', '0.4'], ['gym', '1.1'], ['running', '0.9'], ['football', '1.8'], ['swim', '0.6'], ['tennis', '2'], ['basketball', '1.3'], ['cycling', '2.4']];
 export function Find() {
-  const { tr, b, n } = useL(); const { c } = useTheme(); const sc = useStage(350); const spin = useLoop(80000);
+  const { tr, b, n } = useL(); const { c } = useTheme(); const sc = useStage(350); const spin = useLoop(48000);
   const turn = spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }), un = spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '-360deg'] });
   return (
     <Screen tab noBack bare gap={14}>
