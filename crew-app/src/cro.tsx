@@ -72,7 +72,7 @@ export function Seat({ size, strong, children }: { size: number; strong?: boolea
   const { c } = useTheme();
   return (
     <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-      <Svg width={size} height={size} viewBox="0 0 120 120" style={{ position: 'absolute' }}><Path d={BODY} fill="none" stroke={strong ? c.ink : c.dot} strokeWidth={5} strokeDasharray="11 9" strokeLinecap="round" /></Svg>
+      <Svg width={size} height={size} viewBox="0 0 120 120" style={{ position: 'absolute' }}><Path d={BODY} fill="none" stroke={strong ? c.ink : c.dot} strokeWidth={3} strokeDasharray="4 6.655" strokeLinecap="round" /></Svg>
       {children}
     </View>
   );

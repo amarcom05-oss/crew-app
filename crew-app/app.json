@@ -11,7 +11,7 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "app.crew.mobile",
-      "buildNumber": "1",
+      "buildNumber": "2",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "CFBundleAllowMixedLocalizations": true,
@@ -24,7 +24,7 @@
       "versionCode": 1,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#141414"
+        "backgroundColor": "#0A0A0D"
       },
       "permissions": [
         "android.permission.CAMERA"
@@ -63,9 +63,9 @@
         {
           "image": "./assets/splash-icon.png",
           "imageWidth": 180,
-          "backgroundColor": "#141414",
+          "backgroundColor": "#0A0A0D",
           "dark": {
-            "backgroundColor": "#0B0B0C",
+            "backgroundColor": "#0A0A0D",
             "image": "./assets/splash-icon.png"
           }
         }
@@ -74,15 +74,15 @@
         "expo-image-picker",
         {
           "cameraPermission": "cro uses the camera for your safety selfie and to scan a friend's code.",
-          "photosPermission": false,
-          "microphonePermission": false
+          "photosPermission": "cro only uses a photo when you choose one yourself.",
+          "microphonePermission": "cro does not record sound. The camera is only for your safety selfie and scanning a friend's code."
         }
       ],
       [
         "expo-camera",
         {
           "cameraPermission": "cro uses the camera for your safety selfie and to scan a friend's code.",
-          "microphonePermission": false,
+          "microphonePermission": "cro does not record sound. The camera is only for your safety selfie and scanning a friend's code.",
           "recordAudioAndroid": false
         }
       ],

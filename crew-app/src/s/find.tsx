@@ -4,9 +4,9 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import QRCode from 'react-native-qrcode-svg';
-import { GYMS, MAIN, NAME, PEOPLE, person, SHORT, SPORT, SportId } from '@/data';
+import { GYMS, MAIN, NAME, PEOPLE, known, person, SHORT, SPORT, SportId } from '@/data';
 import { Icon } from '@/icons';
-import { useApp, useL } from '@/store';
+import { PREVIEW, useApp, useL } from '@/store';
 import { useTheme } from '@/theme';
 import { back, Chip, Cro, Dot, Fact, Field, Foot, Go, go, H, Line, Next, Num, Pop, Press, Round, Row, S, Screen, Sheet, SwRow, T, T2, TextBtn, useLoop, useStage, Who } from '@/kit';
 import { Corners, Radar } from './start';
@@ -52,31 +52,34 @@ function Beam({ h }: { h: number }) {
   return <Animated.View pointerEvents="none" style={{ position: 'absolute', left: 20, right: 20, top: 18, transform: [{ translateY: a.interpolate({ inputRange: [0, 1], outputRange: [0, h - 40] }) }] }}><View style={{ height: 5, borderRadius: 3, overflow: 'hidden', boxShadow: '0px 0px 24px 6px rgba(69,214,196,0.55)' } as any}><LinearGradient colors={['#A47BFF', '#45D6C4']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} /></View></Animated.View>;
 }
 export function QR() {
-  const { tr } = useL(); const { c } = useTheme(); const { name, phone, crew, toggle } = useApp(); const { scan } = useLocalSearchParams<{ scan?: string }>();
-  const [tab, setTab] = useState(scan ? 1 : 0); const [perm, ask] = useCameraPermissions(); const [hit, setHit] = useState<string | null>(null); const done = useRef(false);
-  const code = `CRO-${(phone || '00004408').slice(-4)}`, who = hit ? person(hit) : null;
+  const { tr } = useL(); const { c } = useTheme(); const { name, code: mine, crew, toggle, set } = useApp(); const { scan, add } = useLocalSearchParams<{ scan?: string; add?: string }>();
+  const [tab, setTab] = useState(scan ? 1 : 0); const [perm, ask] = useCameraPermissions(); const [hit, setHit] = useState<string | null>(null), [read, setRead] = useState(!!add); const done = useRef(false);
+  const code = `CRO-${mine}`, who = hit ? person(hit) : null;
   const share = () => Share.share({ message: tr(`Add me on cro: ${code}`, `ضيفني في كرو: ${code}`) }).catch(() => {});
   const onScan = ({ data }: { data: string }) => {
     if (done.current || !/^(crew|cro):\/\/add\//.test(data)) return; done.current = true;
-    // until the backend can look codes up, a code opens the first person who isn't in your crew yet
-    const p = PEOPLE.find((x) => data.toLowerCase().includes(x.id)) ?? PEOPLE.find((x) => !crew.includes(x.id)) ?? PEOPLE[0]; if (!crew.includes(p.id)) toggle('crew', p.id); setHit(p.id);
+    // TODO(backend): look the code up. Until then only a sample person's code opens somebody.
+    const p = PEOPLE.find((x) => data.toLowerCase().endsWith(`/${x.id}`)); if (!p) return setRead(true);
+    if (!crew.includes(p.id)) toggle('crew', p.id); setHit(p.id);
   };
-  useEffect(() => { if (tab && perm && !perm.granted && perm.canAskAgain && perm.status === 'undetermined') ask(); }, [tab, !!perm]);
-  const again = () => { done.current = false; setHit(null); };
+  useEffect(() => { if (tab && !read && perm && !perm.granted && perm.canAskAgain && perm.status === 'undetermined') ask(); }, [tab, read, !!perm]);
+  // saves the code, for people who signed up before there was one
+  useEffect(() => { set({ code: mine }); }, []);
+  const again = () => { done.current = false; setHit(null); setRead(false); };
   return (
     <Screen title={tab ? tr('Scan', 'امسح') : tr('My code', 'كودي')} right={<Round icon="share" label={tr('Share', 'مشاركة')} onPress={share} />}
-      footer={!tab ? <Go label={tr('Scan a friend’s code', 'امسح كود صاحبك')} onPress={() => setTab(1)} /> : who ? <Foot sub={tr('Scan another', 'امسح كود ثاني')} onSub={again}><Go k={who.k} label={tr('Open the profile', 'افتح الملف')} onPress={() => go('/buddy', { id: who.id })} /></Foot> : !perm?.granted ? <Go label={tr('Allow camera', 'اسمح بالكاميرا')} onPress={ask} /> : undefined}>
+      footer={!tab ? <Go label={tr('Scan a friend’s code', 'امسح كود صاحبك')} onPress={() => setTab(1)} /> : who ? <Foot sub={tr('Scan another', 'امسح كود ثاني')} onSub={again}><Go k={who.k} label={tr('Open the profile', 'افتح الملف')} onPress={() => go('/buddy', { id: who.id })} /></Foot> : read ? <Go label={tr('Scan another', 'امسح كود ثاني')} onPress={again} /> : !perm?.granted ? <Go label={tr('Allow camera', 'اسمح بالكاميرا')} onPress={ask} /> : undefined}>
       <View style={{ direction: 'inherit' as any }}><SegQ v={tab} set={(i) => { setTab(i); again(); }} /></View>
       {!tab ? (
         <Pop style={{ alignItems: 'center' }}>
           <Cro k="padel" face mood="happy" size={118} />
           <View style={{ marginTop: -14, padding: 28, borderRadius: 46, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: c.edge }}><QRCode value={`crew://add/${code}`} size={196} color="#0E0E11" backgroundColor="#FFFFFF" ecl="M" /></View>
-          <T2 size={22} align="center" style={{ marginTop: 14 }}>{name || tr('You', 'أنت')}</T2><T sub ltr align="center" style={{ letterSpacing: 2 }}>{code}</T><S align="center" style={{ marginTop: 10 }}>{tr('Friends scan this at the gym to add you to their crew instantly.', 'خلّ أصحابك يمسحونه في النادي ويضيفونك لشلّتهم على طول.')}</S>
+          <T2 size={22} align="center" style={{ marginTop: 14 }}>{name || tr('You', 'أنت')}</T2><T sub ltr align="center" style={{ letterSpacing: 2 }}>{code}</T><S align="center" style={{ marginTop: 10 }}>{PREVIEW ? tr('Friends will scan this to add you once cro opens to everyone.', 'أصحابك بيمسحونه ويضيفونك لما ينفتح كرو للكل.') : tr('Friends scan this at the gym to add you to their crew instantly.', 'خلّ أصحابك يمسحونه في النادي ويضيفونك لشلّتهم على طول.')}</S>
         </Pop>
       ) : (
         <View style={{ alignItems: 'center', gap: 20, marginTop: 10 }}>
-          <Corners size={282}>{who ? <Pop><Cro k={who.k} face mood="happy" size={226} /></Pop> : perm?.granted ? <View style={{ width: 246, height: 246, borderRadius: 44, overflow: 'hidden', backgroundColor: c.card }}><CameraView style={StyleSheet.absoluteFill} facing="back" barcodeScannerSettings={{ barcodeTypes: ['qr'] }} onBarcodeScanned={onScan} /><Beam h={246} /></View> : <Cro k="add" size={170} />}</Corners>
-          <View><H align="center">{who ? tr(`That’s ${who.name[0]}`, `هذا كود ${who.name[1]}`) : perm?.granted ? tr('Point at the code', 'وجّه على الكود') : tr('cro needs the camera', 'نحتاج الكاميرا')}</H><T sub align="center" style={{ marginTop: 4 }}>{who ? tr('Added to your crew.', 'انضاف لشلّتك.') : perm?.granted ? tr('Hold still for a second.', 'خلّك ثابت ثانية.') : tr('Only to scan a friend’s code.', 'بس عشان نمسح كود صاحبك.')}</T></View>
+          <Corners size={282}>{who ? <Pop><Cro k={who.k} face mood="happy" size={226} /></Pop> : read ? <Pop><Cro k="padel" face mood="listening" size={226} /></Pop> : perm?.granted ? <View style={{ width: 246, height: 246, borderRadius: 44, overflow: 'hidden', backgroundColor: c.card }}><CameraView style={StyleSheet.absoluteFill} facing="back" barcodeScannerSettings={{ barcodeTypes: ['qr'] }} onBarcodeScanned={onScan} /><Beam h={246} /></View> : <Cro k="add" size={170} />}</Corners>
+          <View><H align="center">{who ? tr(`That’s ${who.name[0]}`, `هذا كود ${who.name[1]}`) : read ? tr('Code read', 'قرينا الكود') : perm?.granted ? tr('Point at the code', 'وجّه على الكود') : tr('cro needs the camera', 'نحتاج الكاميرا')}</H><T sub align="center" style={{ marginTop: 4 }}>{who ? tr('Added to your crew.', 'انضاف لشلّتك.') : read ? tr('Adding friends by code starts when cro opens to everyone.', 'إضافة الأصحاب بالكود تبدأ لما ينفتح كرو للكل.') : perm?.granted ? tr('Hold still for a second.', 'خلّك ثابت ثانية.') : tr('Only to scan a friend’s code.', 'بس عشان نمسح كود صاحبك.')}</T></View>
         </View>
       )}
     </Screen>
@@ -87,20 +90,21 @@ const SegQ = ({ v, set }: { v: number; set: (i: number) => void }) => { const { 
 
 /* ================= one person at a time ================= */
 export function Match() {
-  const { tr, b, n } = useL(); const { blocked } = useApp(); const list = PEOPLE.filter((p) => !blocked.includes(p.id)); const { i } = useLocalSearchParams<{ i?: string }>(); const [at, setAt] = useState(Number(i ?? 0)); const len = Math.max(1, list.length), p = list[at % len] ?? PEOPLE[0];
+  const { tr, b, n } = useL(); const { blocked } = useApp(); const list = PEOPLE.filter((p) => !blocked.includes(p.id)); const { i } = useLocalSearchParams<{ i?: string }>(); const [at, setAt] = useState(Number(i ?? 0)); const len = Math.max(1, list.length), p = list[at % len];
   const B3 = ({ icon, t, on, solid }: any) => <Press label={t} onPress={on} style={{ alignItems: 'center', gap: 6 }}><View pointerEvents="none"><Round icon={icon} label={t} size={64} solid={solid} /></View><T2 size={14} align="center">{t}</T2></Press>;
+  if (!list.length) return <Screen><View style={{ alignItems: 'center', paddingTop: 40, gap: 6 }}><Cro k="padel" face mood="sleep" size={170} /><H align="center">{tr('No one left to show', 'ما بقى أحد')}</H></View></Screen>;
   return <Screen title={`${n((at % len) + 1)} ${tr('of', 'من')} ${n(len)}`} right={<Round icon="more" label={tr('More', 'المزيد')} onPress={() => go('/report', { id: p.id })} />} gap={22}>
     <Pop k={p.id} style={{ alignItems: 'center' }}><Cro key={p.id} k={p.k} face mood="listening" size={244} /></Pop>
-    <View><Row gap={7} style={{ justifyContent: 'center' }}><Dot /><S>{tr('Selfie verified', 'موثّق بالسيلفي')}</S></Row><H size={42} align="center">{`${b(p.name)}${tr(', ', '، ')}${n(p.age)}`}</H><T sub align="center">{`${b(p.gym)}${tr(', ', '، ')}${n(p.km)} ${tr('km', 'كم')}`}</T></View>
+    <View><Row gap={7} style={{ justifyContent: 'center' }}><Dot /><S>{tr('Selfie added', 'السيلفي مضاف')}</S></Row><H size={42} align="center">{`${b(p.name)}${tr(', ', '، ')}${n(p.age)}`}</H><T sub align="center">{`${b(p.gym)}${tr(', ', '، ')}${n(p.km)} ${tr('km', 'كم')}`}</T></View>
     <Row gap={4}><Fact align="center" size={29} v={`${n(p.showsUp)}%`} t={tr('shows up', 'يلتزم')} /><Fact align="center" size={29} v={b(p.usually)} t={tr('usually', 'عادةً')} /><Fact align="center" size={29} v={n(p.sessions)} t={tr('sessions', 'جلسة')} /></Row>
     <Row gap={34} style={{ justifyContent: 'center' }}><B3 icon="close" t={tr('Skip', 'تخطّي')} on={() => setAt(at + 1)} /><B3 icon="chat" solid t={tr('Message', 'رسالة')} on={() => go('/chat', { who: p.id })} /><B3 icon="me" t={tr('Profile', 'الملف')} on={() => go('/buddy', { id: p.id })} /></Row>
-    <S align="center">{tr('Photos unlock when you both say yes.', 'الصورة تبان إذا وافقتوا أنتم الثنين.')}</S>
+    {PREVIEW ? null : <S align="center">{tr('Photos unlock when you both say yes.', 'الصورة تبان إذا وافقتوا أنتم الثنين.')}</S>}
   </Screen>;
 }
 export function Buddy() {
   const { tr, b, n } = useL(); const { c } = useTheme(); const { id } = useLocalSearchParams<{ id?: string }>(); const p = person(id); const { crew, toggle, setDraft } = useApp(); const mine = crew.includes(p.id);
   return <Screen right={<Round icon="more" label={tr('More', 'المزيد')} onPress={() => go('/report', { id: p.id })} />} footer={<Row gap={10}><Chip label={tr('Message', 'رسالة')} onPress={() => go('/chat', { who: p.id })} style={{ minHeight: 62, borderRadius: 31, paddingHorizontal: 24 }} /><Chip on label={tr('Invite to train', 'ادعه يتمرّن')} onPress={() => { setDraft({ sport: p.k }); go('/create'); }} style={{ flex: 1, minHeight: 62, borderRadius: 31 }} /></Row>}>
-    <View style={{ minHeight: 196 }}><Cro k={p.k} face mood={mine ? 'auto' : 'listening'} size={206} style={{ position: 'absolute', end: -52, top: -12 }} /><View style={{ maxWidth: 190, gap: 4 }}><H size={44}>{`${b(p.name)}${tr(', ', '، ')}${n(p.age)}`}</H><T sub>{`${b(p.gym)}${tr(', ', '، ')}${n(p.km)} ${tr('km', 'كم')}`}</T><Row gap={7}><Dot /><T2 size={15}>{tr('Selfie verified', 'موثّق بالسيلفي')}</T2></Row></View></View>
+    <View style={{ minHeight: 196 }}><Cro k={p.k} face mood={mine ? 'auto' : 'listening'} size={206} style={{ position: 'absolute', end: -52, top: -12 }} /><View style={{ maxWidth: 190, gap: 4 }}><H size={44}>{`${b(p.name)}${tr(', ', '، ')}${n(p.age)}`}</H><T sub>{`${b(p.gym)}${tr(', ', '، ')}${n(p.km)} ${tr('km', 'كم')}`}</T><Row gap={7}><Dot /><T2 size={15}>{tr('Selfie added', 'السيلفي مضاف')}</T2></Row></View></View>
     <Row gap={4}><Fact v={`${n(p.showsUp)}%`} t={tr('shows up', 'يلتزم')} /><Fact v={n(p.sessions)} t={tr('sessions', 'جلسة')} /><Fact v={b(p.usually)} t={tr('usually', 'عادةً')} size={28} /></Row>
     <Row gap={4}>{p.play.map(([k, d]) => <Row key={k} gap={6} style={{ flex: 1 }}><Cro k={k} size={66} style={{ marginStart: -4 }} /><View style={{ flexShrink: 1 }}><T2 size={16}>{b(SHORT[k] ?? SPORT[k])}</T2><S>{b(d)}</S></View></Row>)}</Row>
     <View style={{ gap: 8 }}><S>{tr('Crew says', 'الشلّة تقول')}</S><Row wrap>{[tr('On time, 21', 'ملتزم بالوقت، ٢١'), tr('Good spotter, 14', 'سبوتر ممتاز، ١٤'), tr('Motivating, 9', 'يحمّس، ٩')].map((x) => <Chip key={x} size={15} label={x} />)}</Row></View>
@@ -109,13 +113,13 @@ export function Buddy() {
   </Screen>;
 }
 export function Report() {
-  const { tr, b } = useL(); const { id } = useLocalSearchParams<{ id?: string }>(); const p = person(id); const { blocked, set, crew } = useApp();
+  const { tr, b } = useL(); const { id = '' } = useLocalSearchParams<{ id?: string }>(); const p = known(id); const { blocked, set, crew } = useApp();
   const then = (f: () => void) => { router.back(); setTimeout(f, 80); };
   return <Sheet>
     <Row gap={10}><Cro k={p.k} face mood="thinking" size={82} still style={{ marginStart: -8 }} /><H size={27}>{b(p.name)}</H></Row>
     <Line h={78} arrow={false} icon="share" t={tr('Share profile', 'شارك الملف')} sub={tr('Send to someone in your crew', 'أرسله لأحد في شلّتك')} onPress={() => Share.share({ message: tr(`${p.name[0]} on cro`, `${p.name[1]} في كرو`) }).catch(() => {})} />
-    <Line h={78} arrow={false} red icon="flag" t={tr('Report', 'بلاغ')} sub={tr('Fake, rude or made you uncomfortable', 'حساب وهمي، مزعج، أو ضايقك')} onPress={() => then(() => go('/problem', { id: p.id }))} />
-    <Line h={78} arrow={false} red icon="block" t={tr('Block', 'حظر')} sub={tr('They won’t see you or message you', 'ما راح يشوفك ولا يراسلك')} onPress={() => { set({ blocked: [...new Set([...blocked, p.id])], crew: crew.filter((x) => x !== p.id) }); then(() => router.navigate('/find' as any)); }} />
+    <Line h={78} arrow={false} red icon="flag" t={tr('Report', 'بلاغ')} sub={tr('Fake, rude or made you uncomfortable', 'حساب وهمي، مزعج، أو ضايقك')} onPress={() => then(() => go('/problem', { id }))} />
+    {id ? <Line h={78} arrow={false} red icon="block" t={tr('Block', 'حظر')} sub={tr('They won’t see you or message you', 'ما راح يشوفك ولا يراسلك')} onPress={() => { set({ blocked: [...new Set([...blocked, id])], crew: crew.filter((x) => x !== id) }); then(() => router.navigate('/find' as any)); }} /> : null}
     <TextBtn label={tr('Cancel', 'إلغاء')} onPress={back} />
   </Sheet>;
 }

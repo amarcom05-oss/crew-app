@@ -5,7 +5,7 @@ import { router } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
 import { B, GYMS, LEVELS, MAIN, MORE, SHORT, SPORT, SportId, WEEK } from '@/data';
 import { Icon } from '@/icons';
-import { Slot, useApp, useL } from '@/store';
+import { dropPhoto, dropPhotos, photoAt, PREVIEW, Slot, useApp, useL } from '@/store';
 import { LIGHT, useTheme } from '@/theme';
 import { back, buzz, Chip, Cro, Dot, Field, Fill, Foot, Glide, Glow, Go, go, Grow, Grid, H, Line, Logo, Num, Pick, Pop, Press, Row, S, Screen, Seat, Seg, SwRow, T, T2, TextBtn, useLoop, useStage, useType } from '@/kit';
 import { Text } from 'react-native';
@@ -16,17 +16,17 @@ export function Steps({ i }: { i: number }) { const { c } = useTheme(); return <
 /* ================= Welcome: they need one more ================= */
 type Game = { k: SportId; l: [string, number?][]; p: [SportId, number, number][]; s: [number, number]; o: [number, number]; h: B; t: B };
 const GAMES: Game[] = [
-  { k: 'padel', l: [['M10 92H332M10 282H332M171 92V282'], ['M10 10H332V364H10z', 1], ['M0 187H342', 1]], p: [['tennis', 90, 51], ['basketball', 252, 51], ['cycling', 90, 325]], s: [252, 325], o: [0, -84], h: L('They need one more', 'ناقصهم واحد'), t: L('Padel at Al Malqa, 7:30 tonight. The empty spot is yours.', 'بادل في الملقا، ٧:٣٠ الليلة. والمكان الفاضي لك.') },
-  { k: 'football', l: [['M106 364a65 65 0 0 1 130 0'], ['M10 364V10H332V364H10', 1], ['M96 10V84H246V10', 1]], p: [['football', 171, 62], ['running', 70, 152], ['gym', 272, 152], ['tennis', 105, 268]], s: [237, 268], o: [-6, 96], h: L('Five a side, four came', 'خماسي، وجو أربعة'), t: L('Al Nakheel, 9:00 tonight. Someone has to take the left.', 'النخيل، ٩:٠٠ الليلة. نبي أحد يمسك اليسار.') },
+  { k: 'padel', l: [['M10 92H332M10 282H332M171 92V282'], ['M56 10H286a46 46 0 0 1 46 46V318a46 46 0 0 1 -46 46H56a46 46 0 0 1 -46 -46V56a46 46 0 0 1 46 -46z', 1], ['M0 187H342', 1]], p: [['tennis', 90, 51], ['basketball', 252, 51], ['cycling', 90, 325]], s: [252, 325], o: [0, -84], h: L('They need one more', 'ناقصهم واحد'), t: L('Padel at Al Malqa, 7:30 tonight. The empty spot is yours.', 'بادل في الملقا، ٧:٣٠ الليلة. والمكان الفاضي لك.') },
+  { k: 'football', l: [['M106 364a65 65 0 0 1 130 0'], ['M56 10H286a46 46 0 0 1 46 46V318a46 46 0 0 1 -46 46H56a46 46 0 0 1 -46 -46V56a46 46 0 0 1 46 -46z', 1], ['M96 10V70a14 14 0 0 0 14 14H232a14 14 0 0 0 14-14V10', 1]], p: [['football', 171, 62], ['running', 70, 152], ['gym', 272, 152], ['tennis', 105, 268]], s: [237, 268], o: [-6, 96], h: L('Five a side, four came', 'خماسي، وجو أربعة'), t: L('Al Nakheel, 9:00 tonight. Someone has to take the left.', 'النخيل، ٩:٠٠ الليلة. نبي أحد يمسك اليسار.') },
   { k: 'running', l: [['M40 350C40 270 300 290 300 200S60 150 60 30', 1]], p: [['running', 82, 72], ['basketball', 150, 158], ['cycling', 98, 296]], s: [272, 232], o: [-84, 14], h: L('Room for one more', 'فيه مكان بين العدّائين'), t: L('Wadi Hanifa, 5:45 am. Five easy kilometres together.', 'وادي حنيفة، ٥:٤٥ الصبح. خمسة كيلو على هونكم.') },
-  { k: 'basketball', l: [['M116 10V130H226V10M116 130a55 55 0 0 0 110 0M36 10V80a135 150 0 0 0 270 0V10'], ['M10 10H332V364H10z', 1], ['M157 54a14 14 0 1 0 28 0a14 14 0 1 0 -28 0', 1]], p: [['basketball', 171, 312], ['football', 70, 236]], s: [272, 236], o: [-10, 92], h: L('They’re one short', 'ثلاثة ضد ثلاثة، تقريبًا'), t: L('King Fahd Sports City, 8:30. Winners stay on.', 'مدينة الملك فهد الرياضية، ٨:٣٠. والفايز يكمّل.') },
+  { k: 'basketball', l: [['M116 10V130H226V10M116 130a55 55 0 0 0 110 0M36 14V80a135 150 0 0 0 270 0V14'], ['M56 10H286a46 46 0 0 1 46 46V318a46 46 0 0 1 -46 46H56a46 46 0 0 1 -46 -46V56a46 46 0 0 1 46 -46z', 1], ['M157 54a14 14 0 1 0 28 0a14 14 0 1 0 -28 0', 1]], p: [['basketball', 171, 312], ['football', 70, 236]], s: [272, 236], o: [-10, 92], h: L('They’re one short', 'ثلاثة ضد ثلاثة، تقريبًا'), t: L('King Fahd Sports City, 8:30. Winners stay on.', 'مدينة الملك فهد الرياضية، ٨:٣٠. والفايز يكمّل.') },
   { k: 'gym', l: [['M36 118V256M306 118V256M8 187H36M306 187H334'], ['M66 187H276', 1], ['M66 80V294M276 80V294', 1]], p: [['gym', 118, 176]], s: [226, 176], o: [0, 118], h: L('Reem needs a spotter', 'ريم تبي أحد يسندها'), t: L('Fitness Time, 8:00 tonight. It’s leg day.', 'فتنس تايم، ٨:٠٠ الليلة. اليوم رجل.') },
 ];
 /** Court lines that draw themselves in. */
 export function Lines({ l, k, w, h, sc, id }: { l: [string, number?][]; k: string; w: number; h: number; sc: number; id: string | number }) {
   const { c } = useTheme(); const a = useRef(new Animated.Value(0)).current;
   useEffect(() => { a.setValue(0); Animated.timing(a, { toValue: 1, duration: 480, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start(); }, [id]);
-  return <Animated.View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, opacity: a, transform: [{ scale: a.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1] }) }] }}><Svg width={w * sc} height={h * sc} viewBox={`0 0 ${w} ${h}`}>{l.map((p, i) => <Path key={i} d={p[0]} fill="none" stroke={p[1] ? LIGHT[k][0] : c.trk} strokeWidth={p[1] ? 6.5 : 5.5} strokeLinecap="round" strokeLinejoin="round" />)}</Svg></Animated.View>;
+  return <Animated.View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, opacity: a, transform: [{ scale: a.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1] }) }] }}><Svg width={w * sc} height={h * sc} viewBox={`0 0 ${w} ${h}`}>{l.map((p, i) => <Path key={i} d={p[0]} fill="none" stroke={p[1] ? LIGHT[k][0] : c.dot} strokeWidth={p[1] ? 3 : 2.5} strokeLinecap="round" strokeLinejoin="round" />)}</Svg></Animated.View>;
 }
 export function Welcome() {
   const { tr, rtl, b } = useL(); const set = useApp((s) => s.set); const { height } = useWindowDimensions();
@@ -107,7 +107,7 @@ export function Finding() {
   const { tr, n } = useL(); const sc = useStage(340); const spin = useLoop(16000); Spin.v = spin;
   const [step, setStep] = useState(0); const found = step > 9; const p = useLoop(1500, 0, true), q = useLoop(2000, 200, true);
   useEffect(() => { if (step > 9) return; const t = setTimeout(() => setStep((s) => s + 1), step < 9 ? 310 : 350); return () => clearTimeout(t); }, [step]);
-  const facts = [tr('1,284 players in Riyadh', '١٢٨٤ لاعب في الرياض'), tr('Everyone ID-verified', 'كلهم موثّقين'), tr('Your sports, your level', 'رياضاتك وبمستواك'), tr('Free on your evenings', 'فاضيين بالمسا مثلك')];
+  const facts = [tr('Players across Riyadh', 'لاعبين من كل الرياض'), tr('Near your gym', 'قريبين من ناديك'), tr('Your sports, your level', 'رياضاتك وبمستواك'), tr('Free on your evenings', 'فاضيين بالمسا مثلك')];
   return (
     <Screen bare footer={found ? <Foot sub={tr('Look again', 'دوّر مرة ثانية')} onSub={() => setStep(0)}><Go label={tr('Meet them', 'شوفهم')} onPress={() => router.replace('/reveal' as any)} /></Foot> : <S align="center">{tr('Takes a few seconds', 'ياخذ كم ثانية')}</S>}>
       <View style={{ width: 340 * sc, height: 340 * sc, alignSelf: 'center', marginTop: 46, direction: 'ltr' }}><View style={{ width: 340, height: 340, transformOrigin: 'top left', transform: [{ scale: sc }] }}>
@@ -131,7 +131,7 @@ export function Reveal() {
     ['/buddy', { id: 'reem' }, 'gym', true, tr('Same gym, shows up 98%', 'نفس النادي، تلتزم ٩٨٪'), tr('Reem trains legs on Tuesday', 'ريم تتمرّن رجل الثلاثاء'), tr('8:00 pm, Fitness Time', '٨:٠٠ م، فتنس تايم')]];
   return <Screen onBack={() => router.replace('/vibe' as any)} footer={<Go label={tr('Join them', 'انضم لهم')} side={tr('30 seconds', '٣٠ ثانية')} onPress={() => go('/phone')} />}>
     <Row gap={0} style={{ justifyContent: 'center', direction: 'ltr' }}>{(['tennis', 'basketball', 'cycling', 'gym', 'football', 'running'] as SportId[]).map((k, i) => <Pop key={k} delay={i * 55}><Cro k={k} face mood="happy" size={56} still /></Pop>)}</Row>
-    <H size={31}>{tr('23 people match you. They’ve been waiting.', '٢٣ شخص يناسبونك، وكانوا ينتظرونك.')}</H>
+    <View><H size={31}>{tr('23 people match you. They’ve been waiting.', '٢٣ شخص يناسبونك، وكانوا ينتظرونك.')}</H>{PREVIEW ? <S style={{ marginTop: 4 }}>{tr('Preview: these people and games are examples.', 'نسخة تجريبية: الأشخاص والألعاب هنا أمثلة.')}</S> : null}</View>
     {Q.map(([to, p, k, f, a, t, d], i) => <Pop key={i} from="up" delay={220 + i * 80}><Row gap={14} style={{ minHeight: 122 }}><Cro k={k} face={f} size={108} style={{ marginStart: -10 }} /><Fill><S>{a}</S><T2 size={20}>{t}</T2><S>{d}</S></Fill></Row></Pop>)}
   </Screen>;
 }
@@ -140,9 +140,9 @@ export function Reveal() {
 export function Phone() {
   const { tr } = useL(); const { c } = useTheme(); const type = useType(); const { phone, set } = useApp(); const [num, setNum] = useState(phone); const ok = /^5\d{8}$/.test(num);
   const pretty = num.replace(/^(\d{2})(\d{0,3})(\d{0,4}).*/, (_, a, b, d) => [a, b, d].filter(Boolean).join(' '));
-  return <Screen title={<Steps i={1} />} footer={<Go off={!ok} label={tr('Send code', 'أرسل الكود')} onPress={() => { set({ phone: num }); go('/otp'); }} />}>
+  return <Screen title={<Steps i={1} />} footer={<Go off={!ok} label={PREVIEW ? tr('Continue', 'التالي') : tr('Send code', 'أرسل الكود')} onPress={() => { set({ phone: num }); go('/otp'); }} />}>
     <Cro k="padel" face mood={ok ? 'happy' : 'listening'} size={118} style={{ marginStart: -10 }} />
-    <View><H>{tr('What’s your number?', 'وش رقم جوالك؟')}</H><S style={{ marginTop: 4 }}>{tr('We’ll text you a 4-digit code. Nobody ever sees your number.', 'بنرسل لك كود من ٤ أرقام، ورقمك ما يطلع لأحد.')}</S></View>
+    <View><H>{tr('What’s your number?', 'وش رقم جوالك؟')}</H><S style={{ marginTop: 4 }}>{PREVIEW ? tr('This preview doesn’t send text messages. Nobody ever sees your number.', 'النسخة التجريبية ما ترسل رسائل، ورقمك ما يطلع لأحد.') : tr('We’ll text you a 4-digit code. Nobody ever sees your number.', 'بنرسل لك كود من ٤ أرقام، ورقمك ما يطلع لأحد.')}</S></View>
     {/* phone numbers always read left to right */}
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, direction: 'ltr' }}><T size={31} w={600} sub ltr>+966</T><Field accessibilityLabel={tr('Mobile number', 'رقم الجوال')} value={pretty} onChangeText={(v) => setNum(v.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/\D/g, '').replace(/^0+/, '').slice(0, 9))} placeholder="5X XXX XXXX" placeholderTextColor={c.dot} keyboardType="number-pad" autoFocus autoComplete="tel" big style={[type(31, 600), { flex: 1, minWidth: 0, textAlign: 'left', writingDirection: 'ltr', lineHeight: undefined }] as any} /></View>
     <Press label={tr('Terms and Privacy', 'الشروط والخصوصية')} onPress={() => go('/legal')} style={{ paddingVertical: 10 }}><S>{tr('By continuing you agree to our ', 'بالمتابعة توافق على ')}<Text style={[type(15, 600), { color: c.ink, textDecorationLine: 'underline' }]}>{tr('Terms and Privacy', 'الشروط والخصوصية')}</Text></S></Press>
@@ -153,15 +153,15 @@ export function Otp() {
   useEffect(() => { const id = setInterval(() => setLeft((s) => Math.max(0, s - 1)), 1000); return () => clearInterval(id); }, []);
   return <Screen title={<Steps i={1} />} footer={<Go off={!ok} label={tr('Verify', 'تحقّق')} onPress={() => go('/safety')} />}>
     <Cro k="padel" face mood={ok ? 'happy' : 'listening'} size={118} style={{ marginStart: -10 }} />
-    <View><H>{tr('Enter the code', 'دخّل الكود')}</H><Row gap={6} style={{ marginTop: 4 }}><S>{tr('Sent to', 'أرسلناه على')}</S><T size={15} sub ltr>{`+966 ${phone.slice(0, 2)} ${phone.slice(2, 5)} ${phone.slice(5)}`}</T></Row></View>
+    <View><H>{tr('Enter the code', 'دخّل الكود')}</H>{PREVIEW ? <S style={{ marginTop: 4 }}>{tr('Any 4 digits work in this preview.', 'أي ٤ أرقام تمشي في النسخة التجريبية.')}</S> : <Row gap={6} style={{ marginTop: 4 }}><S>{tr('Sent to', 'أرسلناه على')}</S><T size={15} sub ltr>{`+966 ${phone.slice(0, 2)} ${phone.slice(2, 5)} ${phone.slice(5)}`}</T></Row>}</View>
     <View style={{ direction: 'ltr' }}><Row gap={16}>{[0, 1, 2, 3].map((i) => <View key={i} style={{ flex: 1, height: 72, borderBottomWidth: 5, borderColor: i < code.length ? LIGHT.padel[0] : c.trk, justifyContent: 'center' }}>{code[i] ? <Pop k={code[i]}><Num size={48} align="center">{n(code[i])}</Num></Pop> : null}</View>)}</Row>
       <Field accessibilityLabel={tr('Code', 'الكود')} value={code} onChangeText={(v) => setCode(v.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/\D/g, '').slice(0, 4))} keyboardType="number-pad" autoFocus caretHidden textContentType="oneTimeCode" autoComplete="sms-otp" big style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 72, opacity: 0.02 }} /></View>
-    <Row between><S>{tr('Didn’t get it?', 'ما وصلك؟')}</S><TextBtn size={15} sub={left > 0} label={left ? `${tr('Resend in', 'نرسله بعد')} ${n(`0:${String(left).padStart(2, '0')}`)}` : tr('Resend code', 'أرسل الكود مرة ثانية')} onPress={() => { if (!left) setLeft(30); }} /></Row>
+    {PREVIEW ? null : <Row between><S>{tr('Didn’t get it?', 'ما وصلك؟')}</S><TextBtn size={15} sub={left > 0} label={left ? `${tr('Resend in', 'نرسله بعد')} ${n(`0:${String(left).padStart(2, '0')}`)}` : tr('Resend code', 'أرسل الكود مرة ثانية')} onPress={() => { if (!left) setLeft(30); }} /></Row>}
   </Screen>;
 }
 export function Legal() {
   const { tr, b } = useL(); const [t, setT] = useState(0);
-  const Q: [B, B][][] = [[[L('Respect everyone', 'احترم الكل'), L('Harassing or making anyone uncomfortable ends your account.', 'أي إزعاج أو مضايقة لأي أحد توقف حسابك.')], [L('Respect the crew', 'احترم الشلّة'), L('No-shows, harassment or selling in chats can get you removed.', 'الغياب بدون عذر أو الإزعاج أو البيع في المحادثات ممكن يوقف حسابك.')], [L('Payments', 'الدفع'), L('You pay each other at the venue. cro never holds your money.', 'تدفعون لبعض في المكان، وكرو ما يمسك فلوسك.')]], [[L('Your number stays private', 'رقمك يبقى خاص'), L('It signs you in, and nobody else ever sees it.', 'نستخدمه عشان تسجّل دخول بس، وما يشوفه أحد.')], [L('Selfie check', 'التحقق بالسيلفي'), L('Only to confirm you’re real, then deleted after 30 days.', 'بس عشان نتأكد إنك حقيقي، ونحذفه بعد ٣٠ يوم.')], [L('Delete anytime', 'احذف وقت ما تبي'), L('Settings, then Delete account. It removes everything for good.', 'الإعدادات، ثم حذف الحساب، وينحذف كل شي نهائيًا.')]]];
+  const Q: [B, B][][] = [[[L('Respect everyone', 'احترم الكل'), L('Harassing or making anyone uncomfortable ends your account.', 'أي إزعاج أو مضايقة لأي أحد توقف حسابك.')], [L('Respect the crew', 'احترم الشلّة'), L('No-shows, harassment or selling in chats can get you removed.', 'الغياب بدون عذر أو الإزعاج أو البيع في المحادثات ممكن يوقف حسابك.')], [L('Payments', 'الدفع'), L('You pay each other at the venue. cro never holds your money.', 'تدفعون لبعض في المكان، وكرو ما يمسك فلوسك.')]], [[L('Your number stays private', 'رقمك يبقى خاص'), PREVIEW ? L('It stays on your phone, and nobody else ever sees it.', 'يبقى في جوالك، وما يشوفه أحد.') : L('It signs you in, and nobody else ever sees it.', 'نستخدمه عشان تسجّل دخول بس، وما يشوفه أحد.')], [L('Selfie', 'السيلفي'), L('Optional. It stays on your phone, and deleting your account deletes it.', 'اختياري. يبقى في جوالك، وإذا حذفت حسابك ينحذف معه.')], [L('Delete anytime', 'احذف وقت ما تبي'), L('Settings, then Delete account. It removes everything for good.', 'الإعدادات، ثم حذف الحساب، وينحذف كل شي نهائيًا.')]]];
   return <Screen title={tr('Terms & privacy', 'الشروط والخصوصية')} footer={<Go label={tr('Got it', 'تمام')} onPress={back} />}>
     <Seg items={[tr('Terms', 'الشروط'), tr('Privacy', 'الخصوصية')]} value={t} onChange={setT} /><Cro k={t ? 'swim' : 'gym'} face mood={t ? 'happy' : 'thinking'} size={132} style={{ marginStart: -10 }} />
     {Q[t].map(([h, p], i) => <View key={i} style={{ gap: 4 }}><T2 size={19}>{b(h)}</T2><T sub size={17}>{b(p)}</T></View>)}
@@ -171,20 +171,22 @@ export function Legal() {
 /* ================= selfie ================= */
 export function Corners({ size, color, children }: any) { const { c } = useTheme(); return <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}><Svg width={size} height={size} viewBox="0 0 250 250" style={{ position: 'absolute' }}><Path d="M4 54V34A30 30 0 0 1 34 4H54M196 4h20a30 30 0 0 1 30 30V54M246 196v20a30 30 0 0 1-30 30H196M54 246H34A30 30 0 0 1 4 216V196" fill="none" stroke={color ?? c.ink} strokeWidth={5} strokeLinecap="round" /></Svg>{children}</View>; }
 export function Safety() {
-  const { tr } = useL(); const { selfie, onlyVerified, set } = useApp(); const [busy, setBusy] = useState(false);
+  const { tr } = useL(); const { selfie, onlyVerified, onboarded, set } = useApp(); const [busy, setBusy] = useState(false);
+  // also opened later from Me, and then it goes back there
+  const next = () => (onboarded ? back() : go('/setup')), drop = () => { dropPhotos(); set({ selfie: null }); };
   const snap = async () => {
     try {
       const perm = await ImagePicker.requestCameraPermissionsAsync();
       if (!perm.granted) { Alert.alert(tr('Camera needed', 'نحتاج الكاميرا'), tr('Allow the camera in Settings to take your safety selfie.', 'فعّل الكاميرا من الإعدادات عشان تلتقط سيلفي الأمان.')); return; }
       setBusy(true); const r = await ImagePicker.launchCameraAsync({ cameraType: ImagePicker.CameraType.front, quality: 0.6, allowsEditing: true, aspect: [1, 1] });
-      if (!r.canceled && r.assets?.[0]) set({ selfie: r.assets[0].uri });
+      if (!r.canceled && r.assets?.[0]) { dropPhoto(selfie); set({ selfie: r.assets[0].uri }); }
     } catch { Alert.alert(tr('Camera not available', 'الكاميرا مو متاحة'), tr('Try again on your phone.', 'جرّب مرة ثانية من جوالك.')); } finally { setBusy(false); }
   };
-  return <Screen title={<Steps i={2} />} footer={<Foot sub={selfie ? tr('Take it again', 'صوّر مرة ثانية') : undefined} onSub={snap}><Go label={selfie ? tr('Continue', 'التالي') : tr('Take selfie', 'التقط سيلفي')} onPress={() => (selfie ? go('/setup') : snap())} /></Foot>}>
-    <View><H>{tr('Safety first', 'الأمان أولًا')}</H><T sub style={{ marginTop: 4 }}>{tr('Everyone on cro is ID-verified, so you know who you’re playing with.', 'كل اللي في كرو موثّقين بالهوية، فتعرف مع مين تلعب.')}</T></View>
-    <Press label={tr('Take selfie', 'التقط سيلفي')} onPress={snap} style={{ alignSelf: 'center' }}><Corners size={236} color={selfie ? LIGHT.padel[0] : undefined}>{selfie ? <Pop><Image source={{ uri: selfie }} style={{ width: 178, height: 178, borderRadius: 62 }} /></Pop> : <Cro k="padel" face mood={busy ? 'thinking' : 'listening'} size={190} still />}</Corners></Press>
-    <View><T2 size={21} align="center">{selfie ? tr('Selfie done', 'تم السيلفي') : tr('Quick selfie', 'سيلفي سريع')}</T2><S align="center" style={{ marginTop: 2 }}>{tr('Only to confirm you’re real. It’s never on your profile.', 'بس عشان نتأكد إنك حقيقي، وما تطلع في ملفك أبد.')}</S></View>
-    <View style={{ gap: 8 }}><S align="center">{tr('Who do you want to play with?', 'مين تبي تلعب معه؟')}</S><Seg items={[tr('Everyone', 'الكل'), tr('Verified only', 'الموثّقين بس')]} value={onlyVerified ? 1 : 0} onChange={(i) => set({ onlyVerified: !!i })} /></View>
+  return <Screen title={onboarded ? tr('Your selfie', 'السيلفي') : <Steps i={2} />} footer={<Foot sub={selfie ? (onboarded ? tr('Delete my selfie', 'احذف السيلفي') : tr('Take it again', 'صوّر مرة ثانية')) : onboarded ? undefined : tr('Skip for now', 'تخطّ الحين')} onSub={!selfie ? next : onboarded ? drop : snap}><Go label={selfie ? tr('Continue', 'التالي') : tr('Take selfie', 'التقط سيلفي')} onPress={() => (selfie ? next() : snap())} /></Foot>}>
+    <View><H>{tr('Safety first', 'الأمان أولًا')}</H><T sub style={{ marginTop: 4 }}>{PREVIEW ? tr('Later on, a selfie helps people trust who they’re playing with. It’s optional, and you can add it any time.', 'بعدين، السيلفي بيطمّن الناس مع مين يلعبون. اختياري، وتقدر تضيفه متى ما تبي.') : tr('A selfie helps people trust who they’re playing with. It’s optional, and you can add it any time.', 'السيلفي يطمّن الناس مع مين يلعبون. اختياري، وتقدر تضيفه متى ما تبي.')}</T></View>
+    <Press label={tr('Take selfie', 'التقط سيلفي')} onPress={snap} style={{ alignSelf: 'center' }}><Corners size={236} color={selfie ? LIGHT.padel[0] : undefined}>{selfie ? <Pop><Image source={{ uri: photoAt(selfie) }} style={{ width: 178, height: 178, borderRadius: 62 }} /></Pop> : <Cro k="padel" face mood={busy ? 'thinking' : 'listening'} size={190} still />}</Corners></Press>
+    <View><T2 size={21} align="center">{selfie ? tr('Selfie done', 'تم السيلفي') : tr('Quick selfie', 'سيلفي سريع')}</T2><S align="center" style={{ marginTop: 2 }}>{tr('It stays on your phone and is never on your profile.', 'يبقى في جوالك، وما يطلع في ملفك أبد.')}</S></View>
+    {PREVIEW ? null : <View style={{ gap: 8 }}><S align="center">{tr('Who do you want to play with?', 'مين تبي تلعب معه؟')}</S><Seg items={[tr('Everyone', 'الكل'), tr('With a selfie', 'اللي عندهم سيلفي')]} value={onlyVerified ? 1 : 0} onChange={(i) => set({ onlyVerified: !!i })} /></View>}
   </Screen>;
 }
 

@@ -1,7 +1,15 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Directory, File, Paths } from 'expo-file-system';
 import type { SportId } from './data';
+
+/** There is no server yet: no text messages, reports, friend codes, reminders or voice notes, and the people are samples.
+ *  Set to false once there is one, and read these again: the selfie texts in start.tsx promise it never leaves the phone,
+ *  while me.tsx (Privacy) and find.tsx (Match) then speak of a photo that unlocks. */
+export const PREVIEW: boolean = true;
+/** The support address, once there is one that somebody reads. */
+export const SUPPORT: string = '';
 
 export type Lang = 'en' | 'ar';
 export type Appearance = 'light' | 'dark' | 'auto';
@@ -24,11 +32,28 @@ function deviceLang(): Lang {
   }
 }
 
+/** A friend code says nothing about the phone number. */
+const newCode = () => String(Math.floor(100000 + Math.random() * 900000));
+/** Where a selfie is now: iOS can move the app's folder on an update, so only the part after Caches/ holds. */
+export function photoAt(uri: string) {
+  const rest = uri.split('/Caches/')[1];
+  return rest ? Paths.cache.uri.replace(/\/?$/, '/') + rest : uri;
+}
+/** Takes one selfie off the phone for good. */
+export function dropPhoto(uri: string | null) {
+  if (uri) try { new File(photoAt(uri)).delete(); } catch { /* already gone */ }
+}
+/** Takes every photo the camera left here off the phone. */
+export function dropPhotos() {
+  try { new Directory(Paths.cache, 'ImagePicker').delete(); } catch { /* none taken */ }
+}
+
 const fresh = {
   lang: deviceLang() as Lang,
   appearance: 'auto' as Appearance,
   onboarded: false,
   phone: '',
+  code: newCode(),
   selfie: null as string | null,
   name: '',
   sports: ['padel', 'gym', 'running'] as SportId[],
@@ -80,7 +105,10 @@ export const useApp = create<Data & Actions>()(
         const list = get()[key] as any[];
         set({ [key]: list.includes(value) ? list.filter((x) => x !== value) : [...list, value] } as any);
       },
-      reset: () => set({ ...fresh, lang: get().lang, appearance: get().appearance }),
+      reset: () => {
+        dropPhotos();
+        set({ ...fresh, code: newCode(), lang: get().lang, appearance: get().appearance });
+      },
     }),
     { name: 'cro-v3', storage: createJSONStorage(() => AsyncStorage) },
   ),

@@ -1,5 +1,5 @@
 import { Children, createContext, isValidElement, ReactNode, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import { Animated, Easing, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleProp, StyleSheet, Text, TextInput, TextInputProps, TextStyle, useWindowDimensions, View, ViewStyle } from 'react-native';
+import { Animated, Easing, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleProp, StyleSheet, Text, TextInput, TextInputProps, TextStyle, useWindowDimensions, View, ViewStyle } from 'react-native';
 import Svg, { Defs, Ellipse, G, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -12,9 +12,10 @@ import { useL } from './store';
 import { LIGHT, useTheme } from './theme';
 
 /* ---------------- type ----------------
- * iPhone has a rounded system font in both languages; Android gets the closest free ones.
+ * English is Nunito Medium everywhere, as in the brand guide: size and colour carry the emphasis, not weight.
+ * Arabic uses iPhone's rounded system font; Android gets the closest free one.
  * Arabic gets taller lines and no tightened tracking, so letters are never clipped. */
-const EN = { 500: 'Nunito_500Medium', 600: 'Nunito_600SemiBold' }, AR = { 500: 'BalooBhaijaan2_500Medium', 600: 'BalooBhaijaan2_600SemiBold' };
+const EN = 'Nunito_500Medium', AR = { 500: 'BalooBhaijaan2_500Medium', 600: 'BalooBhaijaan2_600SemiBold' };
 export type W = 500 | 600;
 const IOS = Platform.OS === 'ios';
 /* On phones 'left' means "where this language starts": inside a right-to-left view the system swaps it to the right.
@@ -25,14 +26,23 @@ const RLM = Platform.OS === 'android' ? '\u200F' : '';
 export function useType() {
   const { rtl } = useL();
   return (size: number, w: W = 500, lh?: number): TextStyle => ({
-    ...(IOS ? { fontFamily: 'ui-rounded', fontWeight: `${w}` as const } : { fontFamily: (rtl ? AR : EN)[w] }),
+    ...(!rtl ? { fontFamily: EN } : IOS ? ROUNDED(w) : { fontFamily: AR[w] }),
     fontSize: size, lineHeight: Math.round(size * (lh ?? (rtl ? (size >= 40 ? 1.34 : 1.5) : size >= 26 ? 1.16 : 1.4))), letterSpacing: !rtl && size >= 24 ? -size * 0.028 : 0, writingDirection: rtl ? 'rtl' : 'ltr',
   });
 }
+const ROUNDED = (w: W) => ({ fontFamily: 'ui-rounded', fontWeight: `${w}` as const });
+/** Nunito has no Arabic letters, so on iPhone the Arabic words on an English page keep the rounded system font. */
+const ARABIC = /([\u0600-\u06FF]+(?:[\s،]+[\u0600-\u06FF]+)*)/;
+const arabicIn = (x: ReactNode) => IOS && Children.toArray(x).some((t) => typeof t === 'string' && ARABIC.test(t));
+const arabicOnly = (x: ReactNode) => !Children.toArray(x).some((t) => typeof t !== 'string' || /[A-Za-z0-9]/.test(t));
+const withArabic = (x: ReactNode, w: W) => Children.map(x, (t) => (typeof t === 'string' && ARABIC.test(t) ? t.split(ARABIC).map((s, i) => (i % 2 ? <Text key={i} style={ROUNDED(w)}>{s}</Text> : s)) : t));
 type TP = { children?: ReactNode; size?: number; w?: W; color?: string; align?: 'left' | 'right' | 'center'; style?: StyleProp<TextStyle>; lines?: number; sub?: boolean; lh?: number; ltr?: boolean };
 export function T({ children, size = 16, w = 500, color, align, style, lines, sub, lh, ltr }: TP) {
-  const { rtl } = useL(); const { c } = useTheme(); const type = useType();
-  return <Text numberOfLines={lines} adjustsFontSizeToFit={lines === 1 && size >= 24} style={[type(size, w, lh), { color: color ?? (sub ? c.sub : c.ink), textAlign: align ?? START(rtl) }, ltr ? { writingDirection: 'ltr' } : null, style]}>{RLM && rtl && !ltr ? RLM : null}{children}</Text>;
+  const { rtl } = useL(); const { c } = useTheme(); const type = useType()(size, w, lh); const ar = !rtl && arabicIn(children);
+  /* Nunito's own line is 1.364 high. On a tighter one iPhone leaves the letters high, so big text is moved back to the middle.
+   * In a row aligned by baseline pass top: 0, the row has already placed it. */
+  const drop = IOS && !rtl && !(ar && arabicOnly(children)) ? Math.max(0, (size * 1.364 - (type.lineHeight as number)) / 2) : 0;
+  return <Text numberOfLines={lines} adjustsFontSizeToFit={lines === 1 && size >= 24} style={[type, { top: drop, color: color ?? (sub ? c.sub : c.ink), textAlign: align ?? START(rtl) }, ltr ? { writingDirection: 'ltr' } : null, style]}>{RLM && rtl && !ltr ? RLM : null}{ar ? withArabic(children, w) : children}</Text>;
 }
 /** Headline, title, quiet line and big number. */
 export const H = ({ children, size = 31, align, style }: { children: ReactNode; size?: number; align?: 'center'; style?: StyleProp<TextStyle> }) => { const { rtl } = useL(); return <T size={rtl ? size * 0.92 : size} w={600} align={align} style={style}>{children}</T>; };
@@ -91,16 +101,30 @@ function Rise({ children }: { children: ReactNode }) {
   })}</>;
 }
 type ScreenP = { children: ReactNode; title?: string | ReactNode; noBack?: boolean; x?: boolean; onBack?: () => void; left?: ReactNode; right?: ReactNode; footer?: ReactNode; tab?: boolean; scroll?: boolean; gap?: number; pad?: number; bare?: boolean };
+/** True while the iPhone keyboard is up. Android resizes the window by itself. */
+function useKeyboardUp() {
+  const [up, setUp] = useState(false);
+  useEffect(() => {
+    if (!IOS) return;
+    const a = Keyboard.addListener('keyboardWillShow', () => setUp(true)), b = Keyboard.addListener('keyboardWillHide', () => setUp(false));
+    return () => { a.remove(); b.remove(); };
+  }, []);
+  return up;
+}
 /** A page: round back button and title on top, scrolling body, main button held at the bottom. */
 export function Screen({ children, title, noBack, x, onBack, left, right, footer, tab, scroll = true, gap = 20, pad = 24, bare }: ScreenP) {
   const { c } = useTheme(); const { tr } = useL(); const ins = useSafeAreaInsets(); const focus = useIsFocused(); const { height } = useWindowDimensions();
   const [pos, setPos] = useState({ y: 0, h: height }); const [fh, setFh] = useState(0);
-  const top = ins.top + (bare ? 0 : 62), bottom = (footer ? fh + 20 : 28 + ins.bottom) + (tab ? 92 : 0);
+  const typing = useKeyboardUp() && !!footer; /* the page then ends above the footer, so it never covers the field you type in */
+  const top = ins.top + (bare ? 0 : 62), bottom = typing ? 12 : (footer ? fh + 20 : 28 + ins.bottom) + (tab ? 92 : 0);
   return (
     <Seen.Provider value={focus}>
-      <KeyboardAvoidingView behavior={IOS ? 'padding' : undefined} style={{ flex: 1, backgroundColor: c.bg }}>
+      <KeyboardAvoidingView behavior={IOS ? 'padding' : undefined} keyboardVerticalOffset={-ins.bottom} style={{ flex: 1, backgroundColor: c.bg }}>
+        {/* The footer is absolute, so it needs its own box here to rise above the iPhone keyboard.
+          * It already leaves room for the home bar, which the offset takes off while the keyboard is up. */}
+        <View style={{ flex: 1 }}>
         {scroll ? (
-          <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: top + 10, paddingHorizontal: pad, paddingBottom: bottom, gap, minHeight: '100%' }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} scrollEventThrottle={120}
+          <ScrollView style={{ flex: 1, marginBottom: typing ? fh : 0 }} contentContainerStyle={{ paddingTop: top + 10, paddingHorizontal: pad, paddingBottom: bottom, gap, minHeight: '100%' }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} scrollEventThrottle={120}
             onScroll={(e) => { const y = e.nativeEvent.contentOffset.y; if (Math.abs(y - pos.y) > 90) setPos({ y, h: e.nativeEvent.layoutMeasurement.height }); }}>
             <Scroll.Provider value={pos}><Rise>{children}</Rise></Scroll.Provider>
           </ScrollView>
@@ -116,11 +140,12 @@ export function Screen({ children, title, noBack, x, onBack, left, right, footer
           </>
         )}
         {footer ? (
-          <View onLayout={(e) => setFh(e.nativeEvent.layout.height)} pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 20, paddingTop: 34, paddingBottom: ins.bottom + 22 }}>
+          <View onLayout={(e) => setFh(e.nativeEvent.layout.height)} pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 20, paddingTop: typing ? 8 : 34, paddingBottom: ins.bottom + (typing ? 10 : 22) }}>
             {scroll ? <LinearGradient pointerEvents="none" colors={[c.bg + '00', c.bg, c.bg]} locations={[0, 0.34, 1]} style={StyleSheet.absoluteFill} /> : null}
             {footer}
           </View>
         ) : null}
+        </View>
       </KeyboardAvoidingView>
     </Seen.Provider>
   );
@@ -235,7 +260,7 @@ export function Line({ t, sub, side, onPress, icon, red, h = 58, arrow = true }:
 export const Radio = ({ on }: { on: boolean }) => { const { c } = useTheme(); return <View style={{ width: 26, height: 26, borderRadius: 13, borderWidth: on ? 8 : 2.5, borderColor: on ? c.ink : c.dot }} />; };
 export function Field({ big, style, ...p }: TextInputProps & { big?: boolean }) {
   const { c } = useTheme(); const { rtl } = useL(); const type = useType();
-  return <TextInput placeholderTextColor={c.sub} {...p} style={[big ? type(27, 600) : type(17), { lineHeight: undefined, color: c.ink, textAlign: rtl ? 'right' : 'left', minHeight: 52 }, big ? null : { backgroundColor: c.card, borderRadius: 26, paddingHorizontal: 22 }, style as any]} />;
+  return <TextInput placeholderTextColor={c.sub} {...p} style={[big ? type(27, 600) : type(17), !rtl && arabicIn(p.value) ? ROUNDED(big ? 600 : 500) : null, { lineHeight: undefined, color: c.ink, textAlign: rtl ? 'right' : 'left', minHeight: 52 }, big ? null : { backgroundColor: c.card, borderRadius: 26, paddingHorizontal: 22 }, style as any]} />;
 }
 export function Stepper({ v, set, min, max }: { v: number; set: (n: number) => void; min: number; max: number }) {
   const { n, tr } = useL();
@@ -284,9 +309,10 @@ export function Sheet({ children }: { children: ReactNode }) {
     </KeyboardAvoidingView>
   );
 }
+/** The wordmark, on the guide's grid: 100 high, letters 100 / 100 / 100 wide, gaps 27 and 23, one round line of 14. */
 export function Logo({ w = 84 }: { w?: number }) {
   const { c } = useTheme();
-  return <Svg width={w} height={(w * 100) / 350} viewBox="0 0 350 100"><G fill={c.ink}><Path fillRule="evenodd" d="M90.451 79.389A50 50 0 1 1 90.451 20.611A9.0 9.0 0 0 1 75.889 31.191A32 32 0 1 0 75.889 68.809A9.0 9.0 0 0 1 90.451 79.389Z" /><Path d="M127 91V34A34 34 0 0 1 161 0H218A9.0 9.0 0 0 1 218 18H161A16 16 0 0 0 145 34V91A9.0 9.0 0 0 1 127 91Z" /><Path d="M167.636 53.364L211.636 97.364A9.0 9.0 0 0 0 224.364 84.636L180.364 40.636A9.0 9.0 0 0 0 167.636 53.364Z" /><Path fillRule="evenodd" d="M250 50A50 50 0 1 0 350 50A50 50 0 1 0 250 50ZM268 50A32 32 0 1 1 332 50A32 32 0 1 1 268 50Z" /></G></Svg>;
+  return <Svg width={w} height={(w * 100) / 350} viewBox="0 0 350 100"><Path d="M86.27 73.1A43 43 0 1 1 86.27 26.9M134 93V34A27 27 0 0 1 161 7H220M172 45L220 93M257 50a43 43 0 1 0 86 0a43 43 0 1 0 -86 0" fill="none" stroke={c.ink} strokeWidth={14} strokeLinecap="round" strokeLinejoin="round" /></Svg>;
 }
 /** The protein tub, filled to `level` (0 to 1). */
 export function Tub({ w, level }: { w: number; level: number }) {

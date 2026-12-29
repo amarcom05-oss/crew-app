@@ -57,5 +57,5 @@ assets/sports/  the sport photos
 ## Not built yet (needs a backend)
 
 - Real SMS codes (any 4 digits pass), accounts, matching and chat sync — all data is local sample data in `src/data.ts`.
-- Voice notes are visual only; reports show a confirmation but are not sent (`TODO(backend)` in `problem.tsx`, `delete.tsx`).
+- Reports, voice notes, reminders and friend codes. `PREVIEW` in `src/store.ts` is on until there is a server, and makes the app say so. `SUPPORT` there is the support email, still empty (`TODO(backend)` in `src/s/me.tsx`).
 - The app icon and splash still use the old blue artwork.

@@ -4,7 +4,7 @@ import Svg, { Path } from 'react-native-svg';
 import { router, useLocalSearchParams } from 'expo-router';
 import { B, DAYS, LEVELS, MAIN, MORE, NAME, openById, openFor, SHORT, SPECS, SPORT, SportId, TIMES, VENUES } from '@/data';
 import { Icon } from '@/icons';
-import { useApp, useL } from '@/store';
+import { PREVIEW, useApp, useL } from '@/store';
 import { LIGHT, useTheme } from '@/theme';
 import { back, Chip, Cro, Dot, Fact, Field, Fill, Foot, Glide, Go, go, Grid, H, Line, Num, Pick, Pop, Press, Pulse, Radio, Round, Row, S, Screen, Seat, Seg, Sheet, Stepper, Strip, SwRow, T, T2, useStage, Next } from '@/kit';
 
@@ -48,10 +48,10 @@ export function Session() {
   const first = pins.findIndex((p) => p[0] === 's'); const [sel, setSel] = useState<number>(spots[host ? host.id : s.id] ?? first); const at = pins[sel]?.[0] === 's' ? sel : first;
   const roleAt = (i: number) => { const r = pins[i]?.[0] === 's' ? (pins[i] as any)[4] : -1; return r >= 0 ? r : q0.r?.[3] ?? 0; };
   const [role, setRole] = useState<number>(roleAt(at)); const fixed = ['football', 'basketball', 'volleyball', 'stretch'].includes(k); const free = (r: number) => pins.some((p) => p[0] === 's' && (p as any)[4] === r);
-  if (k === 'padel' && !host && s.id === 'padel-0' && role === 1) pins = pins.map((p, i) => (i === 0 ? [p[0], p[1], 160, p[3], (p as any)[4]] : i === 1 ? [p[0], p[1], 58, p[3], (p as any)[4]] : p)) as any;
+  if (k === 'padel' && !host && s.id === 'padel-0' && role === 1) pins = pins.map((p, i) => (i === 0 ? [p[0], p[1], 150, p[3], (p as any)[4]] : i === 1 ? [p[0], p[1], 58, p[3], (p as any)[4]] : p)) as any;
   const got = host ? 1 : Math.min(size, s.filled + (isIn ? 1 : 0)), full = !isIn && s.filled >= s.size, crowd = pins.filter((p) => p[0] !== 'm').length > 7, W = (crowd ? 54 : 66) * sc;
   const time: B = host ? TIMES[host.time] : s.time, day: B | string = host ? DAYS[host.day] : s.id.endsWith('-0') ? q0.t : [tr('Tonight', 'Tonight'), 'x'] as any, dd = host || s.id.endsWith('-0') ? b(day as B) : [tr('Tonight', 'الليلة'), tr('Tomorrow', 'بكرة'), tr('Weekend', 'الويكند')][s.day];
-  const share = () => Share.share({ message: tr(`${SPORT[k][0]}, ${time[0]}. Join me on cro`, `${SPORT[k][1]}، ${time[1]}. انضم لي في كرو`) }).catch(() => {});
+  const share = () => Share.share({ message: tr(`${SPORT[k][0]}, ${time[0]}. Join me on cro`, `${SPORT[k][1]}، ${time[1]}. انضم لي في كرو`) + (PREVIEW ? tr(' (Just an example, not a real game)', ' (مثال بس، مو لعبة حقيقية)') : '') }).catch(() => {});
   const pickRole = (r: number) => { if (host || isIn || (fixed && !free(r))) return; setRole(r); const i = pins.findIndex((p) => p[0] === 's' && (p as any)[4] === r); if (i >= 0) setSel(i); };
   const footer = host ? <Foot red sub={tr('Cancel session', 'ألغِ الجلسة')} onSub={() => { set({ hosted: hosted.filter((h) => h.id !== host.id) }); router.navigate('/home' as any); }}><Go k={look(k)} label={tr('Invite your crew', 'ادعُ شلّتك')} onPress={share} /></Foot>
     : isIn ? <Foot sub={tr('Session over? Rate it', 'خلصت الجلسة؟ قيّمها')} onSub={() => go('/done', { id: s.id })}><Chip label={tr('Leave session', 'انسحب من الجلسة')} onPress={() => toggle('joined', s.id)} style={{ minHeight: 58, borderRadius: 29 }} /></Foot>
@@ -60,7 +60,7 @@ export function Session() {
     <Screen gap={16} right={<Round icon="share" label={tr('Share', 'مشاركة')} onPress={share} />} footer={footer}>
       <Row between style={{ minHeight: 92 }}><Fill><H size={37}>{b(SPORT[k])}</H><S>{host ? b(VENUES[host.venue].name) : s.id.endsWith('-0') ? b(q0.w) : b(s.where)}</S></Fill>{has(k) ? <Cro k={k} size={102} style={{ marginEnd: -8 }} /> : null}</Row>
       <View style={{ width: 342 * sc, height: q0.H * sc, alignSelf: 'center', direction: 'ltr' }}>
-        <Svg width={342 * sc} height={q0.H * sc} viewBox={`0 0 342 ${q0.H}`} style={{ position: 'absolute', overflow: 'visible' } as any}>{[...q0.g].sort((x, y) => (x[1] ?? 0) - (y[1] ?? 0)).map((g, i) => <Path key={i} d={g[0]} fill="none" stroke={g[1] ? LIGHT[look(k)][0] : c.trk} strokeWidth={g[1] ? 6 : 5} strokeLinecap="round" strokeLinejoin="round" />)}</Svg>
+        <Svg width={342 * sc} height={q0.H * sc} viewBox={`0 0 342 ${q0.H}`} style={{ position: 'absolute', overflow: 'visible' } as any}>{[...q0.g].sort((x, y) => (x[1] ?? 0) - (y[1] ?? 0)).map((g, i) => <Path key={i} d={g[0]} fill="none" stroke={g[1] ? LIGHT[look(k)][0] : c.dot} strokeWidth={g[1] ? 3 : 2.5} strokeLinecap="round" strokeLinejoin="round" />)}</Svg>
         {pins.map((p, i) => {
           const x = p[1] * sc, y = p[2] * sc;
           if (p[0] === 'o') return host ? null : <View key={i} style={{ position: 'absolute', left: x - 9, top: y - 9, width: 18, height: 18, borderRadius: 9, backgroundColor: c.dot }} />;
@@ -74,7 +74,7 @@ export function Session() {
       {!isIn && pins.filter((p) => p[0] === 's').length > 1 ? <S align="center">{tr('Tap a free spot to take it', 'اضغط على مكان فاضي عشان تاخذه')}</S> : null}
       <Row between><Fill><T2 size={24}>{`${dd}${tr(', ', '، ')}${b(time)}`}</T2><S>{host ? tr('Pay at the desk', 'الدفع عند الاستقبال') : s.id.endsWith('-0') ? b(q0.du) : b(s.about)}</S></Fill><Round icon="pin" label={tr('Location', 'الموقع')} onPress={() => go('/venue', { look: 1 })} /></Row>
       {q0.r ? <View style={{ gap: 8 }}><View><S>{b(q0.r[0])}</S><T2 size={24}>{b(q0.r[2][role] ?? q0.r[2][0])}</T2></View><Seg items={q0.r[1].map((x) => b(x as any))} value={role} onChange={pickRole} /></View> : null}
-      <Row wrap gap={26}><Row gap={8} style={{ alignItems: 'baseline' }}><Num size={38} ltr>{`${n(got)}/${n(size)}`}</Num><S>{tr('in', 'منضم')}</S></Row>{q0.x.map(([v, t], i) => <Row key={i} gap={8} style={{ alignItems: 'baseline' }}><Num size={30}>{b(v as any)}</Num><S>{b(t)}</S></Row>)}</Row>
+      <Row wrap gap={26}><Row gap={8} style={{ alignItems: 'baseline' }}><Num size={38} ltr style={{ top: 0 }}>{`${n(got)}/${n(size)}`}</Num><S>{tr('in', 'منضم')}</S></Row>{q0.x.map(([v, t], i) => <Row key={i} gap={8} style={{ alignItems: 'baseline' }}><Num size={30} style={{ top: 0 }}>{b(v as any)}</Num><S>{b(t)}</S></Row>)}</Row>
       <Row wrap>{[host ? b(LEVELS[host.level]) : b(s.level), ...q0.c.map((x) => b(x as any))].map((x, i) => <Chip key={i} size={15} label={x} />)}</Row>
       <View><Row between><T2>{tr('Good to know', 'معلومات مهمة')}</T2><S>{host ? tr('from you', 'منك') : `${tr('from', 'من')} ${b(q0.by)}`}</S></Row>{(host ? [host.note || tr('Pay at the desk.', 'الدفع عند الاستقبال.')] : q0.no.map(b)).map((x, i) => <T key={i} style={{ marginTop: 6 }}>{x}</T>)}</View>
     </Screen>
@@ -94,7 +94,7 @@ export function Create() {
     <Row between><Fill><T2>{tr('Players', 'اللاعبين')}</T2><S>{tr('Including you', 'وأنت منهم')}</S></Fill><Stepper v={draft.players} set={(x) => setDraft({ players: x })} min={2} max={22} /></Row>
     <View style={{ gap: 8 }}><S>{tr('Level', 'المستوى')}</S><Seg items={LEVELS.map(b)} value={draft.level} onChange={(i) => setDraft({ level: i as any })} /></View>
     <View style={{ gap: 8 }}><S>{tr('Note for everyone', 'ملاحظة للجميع')}</S><Field value={draft.note} onChangeText={(t) => setDraft({ note: t })} placeholder={tr('If it rains we move indoors.', 'إذا مطرت نروح للملعب الداخلي.')} accessibilityLabel={tr('Note for everyone', 'ملاحظة للجميع')} /></View>
-    <Row gap={8}><Dot /><S>{tr('Everyone nearby will see it', 'يطلع لكل اللي قريبين')}</S></Row>
+    <Row gap={8}><Dot /><S>{PREVIEW ? tr('Only you see it in this preview', 'ما يشوفها غيرك في النسخة التجريبية') : tr('Everyone nearby will see it', 'يطلع لكل اللي قريبين')}</S></Row>
   </Screen>;
 }
 export function Time() {
@@ -126,7 +126,7 @@ export function Booked() {
   const ppl = q.p.filter((p) => p[0] === 't').slice(0, 3).map((p) => (p as any)[4] as string), all = [...ppl.slice(0, 1), 'padel', ...ppl.slice(1)], got = Math.min(s.size, s.filled + 1);
   return <Screen noBack right={<Round icon="close" label={tr('Close', 'إغلاق')} onPress={() => router.navigate('/home' as any)} />} footer={<Go k={look(s.sport)} label={tr('Open crew chat', 'افتح محادثة الشلّة')} onPress={() => router.replace({ pathname: '/chat', params: { who: 'g-padel', title: s.sport === 'padel' ? '' : s.sport } } as any)} />}>
     <Row gap={0} style={{ justifyContent: 'center', alignItems: 'flex-end', direction: 'ltr', marginTop: 8 }}>{all.map((k, i) => <Pop key={i} delay={i * 130}><Cro k={k} face mood="happy" size={i === 1 || all.length === 1 ? 126 : 78} /></Pop>)}</Row>
-    <View><H size={48} align="center">{tr('You’re in!', 'تم الحجز!')}</H><T sub size={17} align="center" style={{ marginTop: 2 }}>{tr(`${q.by[0]} and the crew know you’re coming.`, `${q.by[1]} والشلّة عرفوا إنك جاي.`)}</T></View>
+    <View><H size={48} align="center">{tr('You’re in!', PREVIEW ? 'أنت معهم!' : 'تم الحجز!')}</H><T sub size={17} align="center" style={{ marginTop: 2 }}>{PREVIEW ? tr('This is an example game. No court is booked and nobody was told.', 'هذي لعبة تجريبية، ما انحجز ملعب ولا وصل خبر لأحد.') : tr(`${q.by[0]} and the crew know you’re coming.`, `${q.by[1]} والشلّة عرفوا إنك جاي.`)}</T></View>
     <Row gap={12}>{has(s.sport) ? <Cro k={s.sport} size={118} style={{ marginStart: -8 }} /> : null}<Fill><T sub>{b(SPORT[s.sport])}</T><Num size={42}>{b(s.time)}</Num><T>{got === s.size ? tr('Everyone is in', 'اكتملتوا') : `${n(got)} ${tr('of', 'من')} ${n(s.size)} ${tr('are in', 'منضم')}`}</T></Fill></Row>
     <View><Line icon="pin" t={tr('Directions', 'الاتجاهات')} onPress={() => maps(s.where[0].split(',')[0])} /><Line icon="cal" t={tr('My sessions', 'جلساتي')} onPress={() => go('/mysessions')} /></View>
     <S align="center">{tr('Can’t make it? Cancel 3 hours before.', 'ما تقدر تجي؟ اعتذر قبلها بـ٣ ساعات.')}</S>

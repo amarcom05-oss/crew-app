@@ -24,7 +24,7 @@ const arcP = (cx, cy, rx, a0, a1, ry = rx) => {
 };
 const waveP = (w, y, amp, ph) => { const n = 9, v = [], i = [], o = [], h = (2 * w) / (n - 1); for (let j = 0; j < n; j++) { const u = j / (n - 1), q = u * Math.PI * 3 + ph, m = (amp * Math.cos(q) * Math.PI * 3) / (2 * w); v.push([-w + 2 * w * u, y + amp * Math.sin(q)]); o.push([h / 3, (m * h) / 3]); i.push([-h / 3, (-m * h) / 3]); } i[0] = [0, 0]; o[n - 1] = [0, 0]; return P(v, false, i, o); };
 let INK = [1, 1, 1, 1];
-const W = 6.2;
+const W = 4.6;
 const pen = (w = W) => ({ ty: 'st', c: st(INK), o: st(100), w: val(w), lc: 2, lj: 2 });
 /** One stroke. Give it a path, or keyframes of paths. */
 const ln = (p, t, w, extra = []) => g([{ ty: 'sh', ks: p.a === 1 ? p : st(p) }, ...extra, pen(w)], t);

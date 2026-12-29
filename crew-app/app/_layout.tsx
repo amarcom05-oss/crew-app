@@ -4,7 +4,7 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { useFonts, Nunito_500Medium, Nunito_600SemiBold } from '@expo-google-fonts/nunito';
+import { useFonts, Nunito_500Medium } from '@expo-google-fonts/nunito';
 import { BalooBhaijaan2_500Medium, BalooBhaijaan2_600SemiBold } from '@expo-google-fonts/baloo-bhaijaan-2';
 import { useApp } from '@/store';
 import { useTheme } from '@/theme';
@@ -52,7 +52,7 @@ const SHEETS = ['action', 'comments', 'report', 'time', 'delete'];
 
 export default function RootLayout() {
   const [fonts, fontError] = useFonts({
-    Nunito_500Medium, Nunito_600SemiBold, BalooBhaijaan2_500Medium, BalooBhaijaan2_600SemiBold,
+    Nunito_500Medium, BalooBhaijaan2_500Medium, BalooBhaijaan2_600SemiBold,
   });
   const hydrated = useHydrated();
   const lang = useApp((s) => s.lang);
@@ -75,7 +75,8 @@ export default function RootLayout() {
       <StatusBar style={dark ? 'light' : 'dark'} />
       {/* `direction` mirrors every row in Arabic instantly, without restarting the app. */}
       <View {...(Platform.OS === 'web' ? ({ lang } as object) : null)} style={{ flex: 1, direction: rtl ? 'rtl' : 'ltr', backgroundColor: c.bg }}>
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg }, animation: rtl ? 'ios_from_left' : 'ios_from_right' }}>
+        {/* On iPhone the clock's colour belongs to each screen, so it must follow the look chosen in the app, not the phone's. */}
+        <Stack screenOptions={{ ...(Platform.OS === 'ios' ? { statusBarStyle: dark ? 'light' : 'dark' } : null), headerShown: false, contentStyle: { backgroundColor: c.bg }, animation: rtl ? 'ios_from_left' : 'ios_from_right' }}>
           <Stack.Screen name="index" options={{ animation: 'none' }} />
           <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
           <Stack.Screen name="story" options={{ animation: 'fade', contentStyle: { backgroundColor: c.bg } }} />
