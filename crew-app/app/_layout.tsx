@@ -1,13 +1,20 @@
 import { useEffect, useState } from 'react';
-import { Alert, Platform, Pressable, Text, View } from 'react-native';
+import { Alert, AppState, I18nManager, Platform, Pressable, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { useFonts, InterTight_400Regular, InterTight_500Medium, InterTight_600SemiBold } from '@expo-google-fonts/inter-tight';
-import { IBMPlexSansArabic_400Regular, IBMPlexSansArabic_500Medium, IBMPlexSansArabic_600SemiBold } from '@expo-google-fonts/ibm-plex-sans-arabic';
-import { useApp } from '@/store';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { useFonts, Nunito_500Medium } from '@expo-google-fonts/nunito';
+import { BalooBhaijaan2_500Medium, BalooBhaijaan2_600SemiBold } from '@expo-google-fonts/baloo-bhaijaan-2';
+import { newDay, timeMark, pinned } from '@/data';
+import { lost, useApp } from '@/store';
 import { useTheme } from '@/theme';
+import { Seen } from '@/cro';
+import { Intro, NIGHT, useIntro } from '@/intro';
+
+/* The app turns itself right-to-left from its own language setting, whatever the phone's language is. */
+if (Platform.OS !== 'web') { I18nManager.allowRTL(false); I18nManager.swapLeftAndRightInRTL(false); }
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -36,29 +43,30 @@ export function ErrorBoundary({ error, retry }: { error: Error; retry: () => Pro
 }
 
 function useHydrated() {
-  const [done, setDone] = useState(useApp.persist.hasHydrated());
+  const [done, setDone] = useState(useApp.persist.hasHydrated() || lost.yes);
   useEffect(() => {
     const off = useApp.persist.onFinishHydration(() => setDone(true));
-    if (useApp.persist.hasHydrated()) setDone(true);
+    lost.tell = () => setDone(true);
+    if (useApp.persist.hasHydrated() || lost.yes) setDone(true);
     return off;
   }, []);
   return done;
 }
 
-const SHEETS = ['action', 'comments', 'report', 'time', 'delete'];
+const SHEETS = ['action', 'comments', 'report', 'time', 'meet', 'leave', 'iam', 'delete'];
 
 export default function RootLayout() {
   const [fonts, fontError] = useFonts({
-    InterTight_400Regular, InterTight_500Medium, InterTight_600SemiBold,
-    IBMPlexSansArabic_400Regular, IBMPlexSansArabic_500Medium, IBMPlexSansArabic_600SemiBold,
+    Nunito_500Medium, BalooBhaijaan2_500Medium, BalooBhaijaan2_600SemiBold,
   });
   const hydrated = useHydrated();
   const lang = useApp((s) => s.lang);
   const { c, dark } = useTheme();
   const rtl = lang === 'ar';
   const ready = (fonts || !!fontError) && hydrated;
+  const [intro, setIntro] = useIntro(), [night, setNight] = useState(intro), [wanted, setWanted] = useState(!intro), open = ready && wanted; /* the logo's opening; while it covers the page; and whether the app is loaded behind it */
 
-  useEffect(() => { if (ready) SplashScreen.hideAsync().catch(() => {}); }, [ready]);
+  useEffect(() => { if (ready && !intro) SplashScreen.hideAsync().catch(() => {}); }, [ready, intro]);
   useEffect(() => {
     if (Platform.OS === 'web' && typeof document !== 'undefined') {
       document.documentElement.lang = lang;
@@ -66,22 +74,30 @@ export default function RootLayout() {
     }
   }, [lang]);
 
-  if (!ready) return <View style={{ flex: 1, backgroundColor: c.bg }} />;
+  useEffect(() => { /* past midnight, or when a game starts or ends, also when the app was only put aside */
+    const mark = () => { const st = useApp.getState(); return timeMark(st.joined, st.hosted, st.due); }; let last = mark(); const look = () => { const now = mark(), fresh = newDay(); if (fresh || now !== last) useApp.getState().set({ ...(fresh ? pinned(useApp.getState()) : null), day: Date.now() }); last = now; }, on = AppState.addEventListener('change', (s) => { if (s === 'active') look(); }), every = setInterval(look, 60000);
+    return () => { on.remove(); clearInterval(every); };
+  }, []);
+
+  if (!open && !intro) return <View style={{ flex: 1, backgroundColor: c.bg }} />;
 
   return (
-    <SafeAreaProvider>
-      <StatusBar style={dark ? 'light' : 'dark'} />
+    <GestureHandlerRootView style={{ flex: 1 }}><SafeAreaProvider>
+      <StatusBar style={dark || night ? 'light' : 'dark'} />
       {/* `direction` mirrors every row in Arabic instantly, without restarting the app. */}
-      <View style={{ flex: 1, direction: rtl ? 'rtl' : 'ltr', backgroundColor: c.bg }}>
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg }, animation: rtl ? 'slide_from_left' : 'slide_from_right' }}>
+      {/* While the opening covers it, the page waits with its own movement. */}
+      {!open ? <View style={{ flex: 1, backgroundColor: NIGHT }} /> : <Seen.Provider value={!night}><View {...(Platform.OS === 'web' ? ({ lang } as object) : null)} style={{ flex: 1, direction: rtl ? 'rtl' : 'ltr', backgroundColor: c.bg }}>
+        {/* On iPhone the clock's colour belongs to each screen, so it must follow the look chosen in the app, not the phone's. */}
+        <Stack screenOptions={{ ...(Platform.OS === 'ios' ? { statusBarStyle: dark || night ? 'light' : 'dark' } : null), headerShown: false, contentStyle: { backgroundColor: c.bg }, animation: rtl ? 'ios_from_left' : 'ios_from_right' }}>
           <Stack.Screen name="index" options={{ animation: 'none' }} />
           <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
-          <Stack.Screen name="story" options={{ animation: 'fade', contentStyle: { backgroundColor: '#000' } }} />
+          <Stack.Screen name="story" options={{ animation: 'fade', contentStyle: { backgroundColor: c.bg } }} />
           {SHEETS.map((n) => (
             <Stack.Screen key={n} name={n} options={{ presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }} />
           ))}
         </Stack>
-      </View>
-    </SafeAreaProvider>
+      </View></Seen.Provider>}
+      {intro ? <Intro open={open} onStart={() => { SplashScreen.hideAsync().catch(() => {}); }} onOpen={() => setWanted(true)} onLight={() => setNight(false)} onDone={() => setIntro(false)} /> : null}
+    </SafeAreaProvider></GestureHandlerRootView>
   );
 }

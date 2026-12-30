@@ -1,9 +1,9 @@
 {
   "expo": {
-    "name": "Crew",
+    "name": "cro",
     "slug": "crew",
     "scheme": "crew",
-    "version": "1.0.0",
+    "version": "1.2.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "icon": "./assets/icon.png",
@@ -11,12 +11,13 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "app.crew.mobile",
-      "buildNumber": "1",
+      "buildNumber": "5",
       "infoPlist": {
+        "UIStatusBarStyle": "UIStatusBarStyleLightContent",
         "ITSAppUsesNonExemptEncryption": false,
         "CFBundleAllowMixedLocalizations": true,
         "CFBundleDevelopmentRegion": "en",
-        "NSCameraUsageDescription": "Crew uses the camera for your safety selfie and to scan a friend's code."
+        "NSCameraUsageDescription": "cro uses the camera for your safety selfie and to scan a friend's code."
       }
     },
     "android": {
@@ -24,7 +25,7 @@
       "versionCode": 1,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#141414"
+        "backgroundColor": "#0A0A0D"
       },
       "permissions": [
         "android.permission.CAMERA"
@@ -44,36 +45,49 @@
       "bundler": "metro"
     },
     "plugins": [
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "buildArchs": [
+              "arm64-v8a",
+              "armeabi-v7a"
+            ],
+            "useLegacyPackaging": true
+          }
+        }
+      ],
       "expo-router",
       "expo-font",
       [
         "expo-splash-screen",
         {
-          "image": "./assets/splash-icon.png",
+          "image": "./assets/splash-clear.png",
           "imageWidth": 180,
-          "backgroundColor": "#141414",
+          "backgroundColor": "#0A0A0D",
           "dark": {
-            "backgroundColor": "#0B0B0C",
-            "image": "./assets/splash-icon.png"
+            "backgroundColor": "#0A0A0D",
+            "image": "./assets/splash-clear.png"
           }
         }
       ],
       [
         "expo-image-picker",
         {
-          "cameraPermission": "Crew uses the camera for your safety selfie and to scan a friend's code.",
-          "photosPermission": false,
-          "microphonePermission": false
+          "cameraPermission": "cro uses the camera for your safety selfie and to scan a friend's code.",
+          "photosPermission": "cro only uses a photo when you choose one yourself.",
+          "microphonePermission": "cro does not record sound. The camera is only for your safety selfie and scanning a friend's code."
         }
       ],
       [
         "expo-camera",
         {
-          "cameraPermission": "Crew uses the camera for your safety selfie and to scan a friend's code.",
-          "microphonePermission": false,
+          "cameraPermission": "cro uses the camera for your safety selfie and to scan a friend's code.",
+          "microphonePermission": "cro does not record sound. The camera is only for your safety selfie and scanning a friend's code.",
           "recordAudioAndroid": false
         }
-      ]
+      ],
+      "./plugins/own-direction"
     ],
     "extra": {
       "router": {

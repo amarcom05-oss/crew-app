@@ -36,14 +36,17 @@ npx eas-cli submit --platform ios --latest                  # send to TestFlight
 ## How text never gets clipped (the old Android bug)
 
 - Every pill, chip and button is sized by **padding**, never a fixed height.
-- Arabic uses **IBM Plex Sans Arabic** with 1.55× line height and no tightened letter spacing (`src/ui.tsx → useType`).
+- Arabic uses **Baloo Bhaijaan 2** (English: Nunito) with taller lines and no tightened letter spacing; iPhone uses its own rounded system font (`src/kit.tsx → useType`).
+- Inside a right-to-left view, phones swap `textAlign` left/right. Use the `T` component from `src/kit.tsx`, never a raw `textAlign`.
 - Arabic flips the whole layout with the `direction` style, so it switches instantly without restarting; back/next arrows mirror; phone numbers, codes and scores stay left-to-right.
 
 ## Code map
 
 ```
 app/            one file per screen (expo-router)
-src/ui.tsx      design system: T, Screen, CTA, Pill, Seg, Toggle, Card, Sheet, Avatar, Court…
+src/kit.tsx     design system: T, Screen, Go, Chip, Seg, Sheet, Who, Pick…
+src/cro.tsx     the living characters; their moves are native vector animations written in croMotion.js
+src/s/          the screens, one file per area
 src/theme.ts    light/dark colours, lime glow
 src/store.ts    app state saved on the phone (zustand + AsyncStorage) and useL() for EN/AR text
 src/data.ts     sample people, sessions, chats — replace with the backend
@@ -54,5 +57,5 @@ assets/sports/  the sport photos
 ## Not built yet (needs a backend)
 
 - Real SMS codes (any 4 digits pass), accounts, matching and chat sync — all data is local sample data in `src/data.ts`.
-- Voice notes are visual only; reports show a confirmation but are not sent (`TODO(backend)` in `problem.tsx`, `delete.tsx`).
+- Reports, voice notes, reminders and friend codes. `PREVIEW` in `src/store.ts` is on until there is a server, and makes the app say so. `SUPPORT` there is the support email, still empty (`TODO(backend)` in `src/s/me.tsx`).
 - The app icon and splash still use the old blue artwork.
