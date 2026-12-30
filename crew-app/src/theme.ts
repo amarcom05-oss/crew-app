@@ -9,8 +9,8 @@ export const LIGHT: Record<string, [string, string]> = {
 };
 export const GREEN = '#2FB45A';
 export const themes = {
-  light: { bg: '#FBFBFC', sheet: '#FBFBFC', ink: '#0E0E11', paper: '#F2F2F4', sub: '#66666F', card: '#ECECEF', btn: '#FFFFFF', dot: '#D3D3DA', trk: '#E3E3E9', cta: '#0E0E11', red: '#D9342B', dim: 'rgba(14,14,17,0.32)', edge: 'rgba(14,14,17,0.06)' },
-  dark: { bg: '#0C0C0F', sheet: '#141418', ink: '#FFFFFF', paper: '#0E0E11', sub: '#A0A0AA', card: '#1F1F25', btn: '#222228', dot: '#3A3A43', trk: '#2A2A31', cta: '#1F2025', red: '#FF7A6E', dim: 'rgba(0,0,0,0.62)', edge: 'rgba(255,255,255,0.09)' },
+  light: { bg: '#FBFBFC', sheet: '#FBFBFC', ink: '#0E0E11', paper: '#F2F2F4', sub: '#66666F', card: '#ECECEF', pane: '#F2F2F5', btn: '#FFFFFF', dot: '#D3D3DA', trk: '#E3E3E9', cta: '#0E0E11', red: '#D9342B', dim: 'rgba(14,14,17,0.32)', edge: 'rgba(14,14,17,0.06)' },
+  dark: { bg: '#0C0C0F', sheet: '#141418', ink: '#FFFFFF', paper: '#0E0E11', sub: '#A0A0AA', card: '#1F1F25', pane: '#17171B', btn: '#222228', dot: '#3A3A43', trk: '#2A2A31', cta: '#1F2025', red: '#FF7A6E', dim: 'rgba(0,0,0,0.62)', edge: 'rgba(255,255,255,0.09)' },
 };
 export type Theme = typeof themes.light;
 /** The character's own ink: near-black on light, near-white on dark. */

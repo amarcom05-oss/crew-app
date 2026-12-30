@@ -11,8 +11,9 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "app.crew.mobile",
-      "buildNumber": "2",
+      "buildNumber": "5",
       "infoPlist": {
+        "UIStatusBarStyle": "UIStatusBarStyleLightContent",
         "ITSAppUsesNonExemptEncryption": false,
         "CFBundleAllowMixedLocalizations": true,
         "CFBundleDevelopmentRegion": "en",
@@ -61,12 +62,12 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/splash-icon.png",
+          "image": "./assets/splash-clear.png",
           "imageWidth": 180,
           "backgroundColor": "#0A0A0D",
           "dark": {
             "backgroundColor": "#0A0A0D",
-            "image": "./assets/splash-icon.png"
+            "image": "./assets/splash-clear.png"
           }
         }
       ],
